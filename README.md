@@ -20,6 +20,7 @@ The front page of [smartlama.app](https://smartlama.app/): who Smart Lama is, th
 - **Tickets:** issues in this repository (`SL-xxx`). Every change goes through a pull request.
 - **Deploy:** only with the owner's explicit approval for that deployment, and only after every linked app address works (the Pond Weather demo link). Addresses `smartlama.app` and `www.smartlama.app` are attached as Workers custom domains through the Cloudflare API, never by a deploy.
 - **Hosting:** Cloudflare Workers Free, zero cost.
+- **Contact:** `hello@smartlama.app` (Cloudflare Email Routing, forwarded to the brand Gmail). Email addresses in pages are wrapped in `<!--email_off-->` so Cloudflare's email obfuscation does not inject a script, which the page's security headers would block.
 
 ## Local preview
 
