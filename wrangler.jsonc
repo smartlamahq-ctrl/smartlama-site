@@ -1,0 +1,13 @@
+// Smart Lama front page: static files only, no Worker code (no CPU use).
+// Addresses (smartlama.app, www.smartlama.app) are attached as custom domains through the Cloudflare API.
+{
+  "name": "smartlama-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": false,
+  "preview_urls": false
+}

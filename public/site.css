@@ -1,0 +1,113 @@
+@font-face {
+  font-family: "Figtree";
+  src: url("/fonts/figtree-latin.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  --ink: #12314c;        /* logo navy */
+  --ink-soft: #4a5d6e;
+  --page: #f3f5f2;       /* pale grey with a hint of leaf */
+  --card: #ffffff;
+  --leaf: #3d7a57;
+  --sky: #dceefa;
+  --coffee: #5f7fff;     /* Buy Me a Coffee button blue */
+  --coffee-dark: #4361e8;
+  --line: #e3e8e2;
+  --radius-card: 22px;
+  --radius-small: 12px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1rem/1.6 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+img, svg { display: block; max-width: 100%; height: auto; }
+a { color: var(--ink); text-underline-offset: 3px; }
+a:hover { color: var(--leaf); }
+:focus-visible { outline: 3px solid var(--coffee); outline-offset: 3px; border-radius: 6px; }
+
+.skip {
+  position: absolute; inset-inline-start: 1rem; top: -4rem; z-index: 2;
+  background: var(--card); padding: .6rem 1rem; border-radius: var(--radius-small);
+}
+.skip:focus { top: 1rem; }
+
+/* Top bar: like the Buy Me a Coffee header */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; padding: .7rem clamp(1rem, 3vw, 2.25rem);
+  background: var(--card); border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: .7rem; text-decoration: none; font-weight: 700; font-size: 1.15rem; }
+.brand img { border-radius: 50%; }
+.topbar nav a { font-weight: 600; text-decoration: none; }
+
+/* The banner is the one bold element */
+.hero { background: var(--sky); }
+.hero img { width: 100%; max-height: 420px; object-fit: cover; object-position: 50% 40%; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 31.5rem) minmax(0, 31.5rem);
+  justify-content: center;
+  gap: 1rem;
+  margin-top: -5rem;       /* cards rise over the banner */
+  padding: 0 1rem 3rem;
+  position: relative;
+}
+.column { display: grid; gap: 1rem; align-content: start; }
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: clamp(1.4rem, 3vw, 2rem);
+}
+.support { align-self: start; position: sticky; top: 1rem; }
+
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .75rem; }
+h1 { font-size: clamp(1.6rem, 3.2vw, 2rem); font-weight: 800; letter-spacing: -.01em; }
+h2 { font-size: 1.35rem; font-weight: 700; }
+h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: .3rem; }
+p { margin: 0 0 .9rem; }
+p:last-child { margin-bottom: 0; }
+.small { font-size: .95rem; color: var(--ink-soft); margin-top: 1rem; }
+
+.apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+.app { display: grid; grid-template-columns: 56px 1fr; gap: 1rem; align-items: start; }
+.app + .app { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+.app-icon { border-radius: 14px; }
+.status { color: var(--leaf); font-weight: 600; font-size: .95rem; }
+
+.values { margin: 0; display: grid; gap: .9rem; }
+.values dt { font-weight: 700; }
+.values dd { margin: 0; color: var(--ink-soft); }
+
+.button {
+  display: inline-block; text-align: center; text-decoration: none; font-weight: 700;
+  border-radius: 999px; padding: .8rem 1.4rem; min-height: 44px;
+}
+.primary { display: block; background: var(--coffee); color: #fff; margin-top: 1.25rem; padding: .95rem 1.4rem; }
+.primary:hover { background: var(--coffee-dark); color: #fff; }
+.secondary { border: 2px solid var(--ink); color: var(--ink); padding: .6rem 1.2rem; margin-top: .2rem; }
+.secondary:hover { background: var(--ink); color: #fff; }
+
+.footer {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem;
+  max-width: 64rem; margin: 0 auto; padding: 0 1rem 2.5rem; color: var(--ink-soft); font-size: .95rem;
+}
+.footer p { margin: 0; }
+.footer a { color: var(--ink-soft); }
+
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr); margin-top: 1rem; max-width: 34rem; margin-inline: auto; }
+  .support { position: static; }
+  .hero img { max-height: none; }  /* the whole banner, so the logo is never cut */
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
