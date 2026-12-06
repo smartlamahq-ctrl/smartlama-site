@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smart Lama · Practical software, thoughtful engineering</title>
-<meta name="description" content="Smart Lama builds useful, free apps with care for clarity, accessibility and privacy. Try Pond Weather, a weather app with a friendly little frog.">
+<title>Smart Lama · Friendly, free apps for everyday life</title>
+<meta name="description" content="Smart Lama makes friendly, free apps for everyday life. Try Pond Weather, an easy-to-read weather app with a little frog.">
 <link rel="canonical" href="https://smartlama.app/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Smart Lama">
-<meta property="og:title" content="Smart Lama">
-<meta property="og:description" content="Practical software, thoughtful engineering. Useful apps, including Pond Weather.">
+<meta property="og:title" content="Smart Lama: friendly, free apps for everyday life">
+<meta property="og:description" content="Try Pond Weather, an easy-to-read weather app with a little frog.">
 <meta property="og:url" content="https://smartlama.app/">
 <meta property="og:image" content="https://smartlama.app/images/og-1200x630.jpg">
 <meta property="og:image:width" content="1200">
@@ -23,7 +24,7 @@
 <link rel="stylesheet" href="/site.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Organization","@id":"https://smartlama.app/#org","name":"Smart Lama","alternateName":"SmartLamaHQ","url":"https://smartlama.app/","logo":"https://smartlama.app/images/avatar-300.png","sameAs":["https://github.com/smartlamahq-ctrl","https://buymeacoffee.com/smartlama"]},
+ {"@type":"Organization","@id":"https://smartlama.app/#org","name":"Smart Lama","url":"https://smartlama.app/","logo":"https://smartlama.app/images/avatar-300.png","email":"smartlamahq@gmail.com","sameAs":["https://github.com/smartlamahq-ctrl","https://buymeacoffee.com/smartlama"]},
  {"@type":"WebApplication","name":"Pond Weather","url":"https://pond-weather.smartlama.app/","applicationCategory":"WeatherApplication","operatingSystem":"Any (installable web app)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://smartlama.app/#org"}}
 ]}
 </script>
@@ -35,7 +36,9 @@
     <img src="/images/avatar-96.webp" width="40" height="40" alt="">
     <span>Smart Lama</span>
   </a>
-  <nav aria-label="Elsewhere">
+  <nav aria-label="Page">
+    <a href="#apps">Apps</a>
+    <a href="#support">Support</a>
     <a href="https://github.com/smartlamahq-ctrl">GitHub</a>
   </nav>
 </header>
@@ -48,66 +51,80 @@
   </picture>
 </div>
 
-<main id="main" class="layout">
-  <div class="column">
-    <section class="card about" aria-labelledby="about-title">
-      <h1 id="about-title">Practical software. Thoughtful engineering.</h1>
-      <p>Hi, I'm Smart Lama! ☕</p>
-      <p>I enjoy creating useful apps, experimenting with technology, and turning ideas into projects. Everything here is built with care for clarity, accessibility and the people who use it.</p>
-    </section>
+<main id="main" class="page">
+  <section class="card intro" aria-labelledby="intro-title">
+    <h1 id="intro-title">Friendly, free apps for everyday life</h1>
+    <p>Hi, I'm Smart Lama! ☕ I make small, useful apps that are clear, easy to use and kind to your privacy. The first one is Pond Weather.</p>
+    <a class="button primary" href="https://pond-weather.smartlama.app/">Open the Pond Weather demo</a>
+  </section>
 
-    <section class="card" aria-labelledby="apps-title">
-      <h2 id="apps-title">Apps</h2>
-      <ul class="apps">
-        <li class="app">
-          <img class="app-icon" src="/images/pond-weather-96.webp" width="56" height="56" alt="">
-          <div class="app-text">
-            <h3>Pond Weather</h3>
-            <p>A free weather app with a friendly little frog. Local forecasts that are easy to read, in English and Hebrew, and installable on your phone.</p>
-            <p class="status">In active development. The demo has only some of the features.</p>
-            <a class="button secondary" href="https://pond-weather.smartlama.app/">Open the demo</a>
+  <section id="apps" class="apps" aria-labelledby="apps-title">
+    <h2 id="apps-title" class="section-title">Apps</h2>
+
+    <article class="card feature" aria-labelledby="pw-title">
+      <div class="feature-text">
+        <div class="app-head">
+          <img class="app-icon" src="/images/pond-weather-icon.svg" width="64" height="64" alt="">
+          <div>
+            <h3 id="pw-title">Pond Weather</h3>
+            <p class="status">Early demo, in active development</p>
           </div>
-        </li>
-        <li class="app">
-          <svg class="app-icon coin" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
-            <rect width="56" height="56" rx="14" fill="#fdf0d5"/>
-            <circle cx="28" cy="29" r="15" fill="#f4b740"/>
-            <circle cx="28" cy="29" r="11" fill="none" stroke="#c98a12" stroke-width="2"/>
-            <path d="M28 21v16M24 25.5c0-2 1.8-3 4-3s4 1 4 2.8c0 4-8 2.4-8 6.4 0 1.8 1.8 2.8 4 2.8s4-1 4-3" fill="none" stroke="#8a5a00" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-          <div class="app-text">
-            <h3>Pocket money app for kids</h3>
-            <p>A simple way for children to follow their allowance and learn to save.</p>
-            <p class="status">Coming soon.</p>
+        </div>
+        <p>A free weather app with a friendly little frog. Forecasts for where you are, made easy to read.</p>
+        <ul class="facts">
+          <li>Install it on your phone like any other app</li>
+          <li>English and Hebrew, including right-to-left</li>
+          <li>Search places and save your favourites</li>
+          <li>Built for every screen size and for accessibility</li>
+        </ul>
+        <p class="note">The demo is an early version with fewer features than the app in development.</p>
+        <a class="button outline" href="https://pond-weather.smartlama.app/">Open the Pond Weather demo</a>
+      </div>
+      <div class="feature-art" aria-hidden="true">
+        <img src="/images/pond-frog.svg" width="270" height="230" alt="">
+      </div>
+    </article>
+
+    <div class="pair">
+      <article class="card" aria-labelledby="pm-title">
+        <div class="app-head">
+          <img class="app-icon" src="/images/pocket-money-icon.svg" width="64" height="64" alt="">
+          <div>
+            <h3 id="pm-title">Pocket money app for kids</h3>
+            <p class="status soon">Coming soon</p>
           </div>
-        </li>
-      </ul>
-    </section>
+        </div>
+        <p>A simple way for children to follow their allowance and learn to save.</p>
+      </article>
 
-    <section class="card" aria-labelledby="values-title">
-      <h2 id="values-title">What matters to me</h2>
-      <dl class="values">
-        <div><dt>Useful by design</dt><dd>Clear interfaces and practical features.</dd></div>
-        <div><dt>Creative problem-solving</dt><dd>Exploring ideas and turning them into working apps.</dd></div>
-        <div><dt>Built for more people</dt><dd>Several languages, layouts for every screen, and accessibility.</dd></div>
-        <div><dt>Reliability first</dt><dd>Careful testing and updates you can trust.</dd></div>
-        <div><dt>Respect for users</dt><dd>Thoughtful handling of permissions, preferences and data.</dd></div>
-        <div><dt>Always improving</dt><dd>Learning from feedback, testing and every new version.</dd></div>
-      </dl>
-    </section>
-  </div>
+      <article class="card" aria-labelledby="how-title">
+        <h3 id="how-title">How I build</h3>
+        <dl class="promises">
+          <div><dt>Free to use</dt><dd>Support is always optional.</dd></div>
+          <div><dt>Made for everyone</dt><dd>Clear design, more than one language, and accessibility from the start.</dd></div>
+          <div><dt>Respectful</dt><dd>Apps ask only for what they need.</dd></div>
+          <div><dt>Careful</dt><dd>Every update is tested before it reaches you.</dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
 
-  <aside class="card support" aria-labelledby="support-title">
-    <h2 id="support-title">Support Smart Lama</h2>
-    <p>The apps are free. If you enjoy something I've built, you can buy me a coffee to support future development.</p>
-    <a class="button primary" href="https://buymeacoffee.com/smartlama">Buy me a coffee</a>
-    <p class="small">Thanks for your support!</p>
-  </aside>
+  <section id="support" class="card support" aria-labelledby="support-title">
+    <div>
+      <h2 id="support-title">Support Smart Lama</h2>
+      <p>If you enjoy something I've built, you can buy me a coffee to support future development. Thank you!</p>
+    </div>
+    <a class="button coffee" href="https://buymeacoffee.com/smartlama">Buy me a coffee</a>
+  </section>
 </main>
 
 <footer class="footer">
   <p>© 2026 Smart Lama</p>
-  <p><a href="https://github.com/smartlamahq-ctrl">Follow the work on GitHub</a></p>
+  <ul>
+    <li><a href="mailto:smartlamahq@gmail.com">Contact: smartlamahq@gmail.com</a></li>
+    <li><a href="/privacy">Privacy</a></li>
+    <li><a href="https://github.com/smartlamahq-ctrl">GitHub</a></li>
+  </ul>
 </footer>
 </body>
 </html>

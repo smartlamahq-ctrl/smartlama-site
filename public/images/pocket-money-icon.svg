@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff4d6"/><stop offset="1" stop-color="#f7d58c"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd76a"/><stop offset="1" stop-color="#eba92c"/></linearGradient>
+<linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#94cf70"/><stop offset="1" stop-color="#4e9b55"/></linearGradient>
+</defs>
+<rect width="256" height="256" fill="url(#sun)"/>
+<ellipse cx="128" cy="222" rx="88" ry="14" fill="#c9922a" opacity=".25"/>
+<g stroke="#a86d14" stroke-width="5">
+<ellipse cx="128" cy="196" rx="70" ry="22" fill="url(#gold)"/>
+<path d="M58 196 V176 M198 196 V176" fill="none"/>
+<ellipse cx="128" cy="172" rx="70" ry="22" fill="url(#gold)"/>
+<path d="M58 172 V152 M198 172 V152" fill="none"/>
+<ellipse cx="128" cy="148" rx="70" ry="22" fill="url(#gold)"/>
+</g>
+<ellipse cx="128" cy="148" rx="40" ry="11" fill="none" stroke="#c98a1e" stroke-width="4"/>
+<path d="M128 140 C127 112 128 96 130 78" fill="none" stroke="#3f7d47" stroke-width="7" stroke-linecap="round"/>
+<path d="M129 104 C104 108 82 92 76 62 C104 60 126 76 129 104 Z" fill="url(#leaf)" stroke="#3f7d47" stroke-width="5" stroke-linejoin="round"/>
+<path d="M130 88 C150 88 172 72 178 44 C152 44 132 60 130 88 Z" fill="url(#leaf)" stroke="#3f7d47" stroke-width="5" stroke-linejoin="round"/>
+</svg>

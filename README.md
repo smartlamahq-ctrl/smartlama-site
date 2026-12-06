@@ -6,8 +6,10 @@ The front page of [smartlama.app](https://smartlama.app/): who Smart Lama is, th
 
 | Path | What it is |
 |---|---|
-| `public/index.html`, `public/site.css` | The page (no scripts, no trackers, no external requests) |
-| `public/images/` | Banner and profile artwork (owner's own), app icons, sharing image |
+| `public/index.html`, `public/site.css` | The front page (no scripts, no trackers, no external requests) |
+| `public/privacy.html` | Privacy note for the website |
+| `public/images/` | Banner and profile artwork (owner's own), app icons (Pond Weather's own icon and frog; pocket money icon drawn to match), sharing image |
+| `public/favicon.svg` | Leaf mark from the banner logo |
 | `public/fonts/` | Figtree, self-hosted (SIL Open Font License, `OFL.txt`) |
 | `public/_headers`, `public/404.html`, `robots.txt`, `sitemap.xml` | Security headers, not-found page, search engines |
 | `wrangler.jsonc` | Cloudflare Worker `smartlama-site`: static files only |
@@ -16,7 +18,7 @@ The front page of [smartlama.app](https://smartlama.app/): who Smart Lama is, th
 
 - **Privacy:** never publish the owner's real name or country. The public identity is Smart Lama / SmartLamaHQ.
 - **Tickets:** issues in this repository (`SL-xxx`). Every change goes through a pull request.
-- **Deploy:** only with the owner's explicit approval for that deployment. Addresses `smartlama.app` and `www.smartlama.app` are attached as Workers custom domains through the Cloudflare API, never by a deploy.
+- **Deploy:** only with the owner's explicit approval for that deployment, and only after every linked app address works (the Pond Weather demo link). Addresses `smartlama.app` and `www.smartlama.app` are attached as Workers custom domains through the Cloudflare API, never by a deploy.
 - **Hosting:** Cloudflare Workers Free, zero cost.
 
 ## Local preview

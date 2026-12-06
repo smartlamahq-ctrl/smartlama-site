@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+<linearGradient id="mint" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d6f1e8"/><stop offset="1" stop-color="#9bd7c5"/></linearGradient>
+<linearGradient id="aqua" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d7f4f2"/><stop offset="1" stop-color="#9adce1"/></linearGradient>
+<linearGradient id="halo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4fae9"/><stop offset="1" stop-color="#dcefcf"/></linearGradient>
+<linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#94cf70"/><stop offset="1" stop-color="#4e9b55"/></linearGradient>
+<linearGradient id="lagoon" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7acfd0"/><stop offset="1" stop-color="#3797a8"/></linearGradient>
+<clipPath id="medal"><circle cx="128" cy="128" r="108"/></clipPath>
+</defs>
+<rect width="256" height="256" fill="url(#aqua)"/><path d="M13 201 C14 216 52 233 89 235 C49 237 15 224 12 211 Z M243 200 C241 216 206 230 179 234 C213 235 239 221 244 209Z" fill="#3198ad"/>
+<path d="M75 239 Q128 250 181 239 Q155 251 128 251 Q100 251 75 239Z" fill="#72cbd0"/><path d="M229 193 C225 213 183 231 129 231 C72 231 23 213 23 193 C23 173 69 158 128 158 C179 158 218 171 229 184 L180 199Z" fill="#367f47"/>
+<path d="M227 189 C223 208 180 224 129 224 C73 224 25 208 25 189 C25 171 70 154 128 154 C177 154 218 167 227 180 L178 195Z" fill="url(#leaf)"/>
+<path d="M128 191 Q102 203 87 218 M128 191 Q152 204 160 220 M128 191 Q85 186 42 184" fill="none" stroke="#b8df8e" stroke-width="4" stroke-linecap="round" opacity=".88"/><g transform="translate(128 106) scale(1.01) translate(-137 -96.5)">
+<ellipse cx="137" cy="103" rx="91" ry="67" fill="#8dce65" stroke="#4f8d47" stroke-width="4"/>
+      <circle cx="89" cy="54" r="31" fill="#8dce65" stroke="#4f8d47" stroke-width="4"/><circle cx="187" cy="54" r="31" fill="#8dce65" stroke="#4f8d47" stroke-width="4"/>
+      <circle class="frog-eye-white" cx="93" cy="60" r="18" fill="#fffef3"/><circle class="frog-eye-white" cx="183" cy="60" r="18" fill="#fffef3"/>
+      <g class="frog-eye"><g class="frog-gaze"><ellipse cx="97" cy="62" rx="9" ry="13" fill="#254b3e"/><circle cx="100" cy="57" r="3" fill="#fff"/></g></g>
+      <g class="frog-eye"><g class="frog-gaze"><ellipse cx="180" cy="62" rx="9" ry="13" fill="#254b3e"/><circle cx="183" cy="57" r="3" fill="#fff"/></g></g>
+      <ellipse cx="69" cy="111" rx="15" ry="10" fill="#ee9e8f" opacity=".7"/><ellipse cx="206" cy="111" rx="15" ry="10" fill="#ee9e8f" opacity=".7"/>
+      <g class="frog-mouth"><path d="M102 122 Q138 150 174 121" fill="none" stroke="#386f42" stroke-width="5" stroke-linecap="round"/></g>
+      <circle cx="118" cy="100" r="3" fill="#5a9952"/><circle cx="157" cy="100" r="3" fill="#5a9952"/>
+</g>
+</svg>
