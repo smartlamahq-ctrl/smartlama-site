@@ -97,7 +97,7 @@ p:last-child { margin-bottom: 0; }
   border-inline-start: 2.5px solid var(--leaf); border-bottom: 2.5px solid var(--leaf); transform: rotate(-45deg);
 }
 
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: stretch; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
 .promises { margin: .75rem 0 0; display: grid; gap: .8rem; }
 .promises dt { font-weight: 700; }
 .promises dd { margin: 0; color: var(--ink-soft); }
