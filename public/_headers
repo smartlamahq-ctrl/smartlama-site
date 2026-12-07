@@ -7,5 +7,10 @@
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+# Images and the stylesheet: the browser checks for a newer copy on every visit (an unchanged file
+# costs only a short "not modified" answer). Pages link them with ?v=<hash> (scripts/stamp-assets.mjs),
+# so a changed file also gets a new address. Pages themselves use Cloudflare's default (always checked).
 /images/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=0, must-revalidate
+/site.css
+  Cache-Control: public, max-age=0, must-revalidate
