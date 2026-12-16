@@ -60,6 +60,10 @@ im = Image.open(${JSON.stringify(join(app, 'public/branding/icon-180.png'))}).co
 im.save('public/images/pond-weather-icon.webp', 'WEBP', quality=90, method=6)`]);
 // SL-004: widget images (1024 px wide, transparent background), all on 1 canvas with room above the
 // head for hats and the umbrella, so the frog keeps its size from image to image.
+// The canvas ends where the frogs' drawing starts on the left (x 27) and above the warm hat's pompom
+// (y -55): no frog draws in the border cut away (owner, 16 December 2026: the widget frog's rectangle had
+// empty room). The widget sizes the frog by this canvas: 243 x 285 (FROG_RATIO in its widget.js).
+const WIDGET_CANVAS = '27 -55 243 285';
 const props = readFileSync(join(app, 'public/frog-interactions.js'), 'utf8');
 const table = name => {
   const start = props.indexOf(`const ${name}={`);
@@ -111,8 +115,8 @@ const WIDGET_FROGS = {
 };
 mkdirSync('public/widget', {recursive: true});
 for (const [name, [keep, extra, pose = s => s]] of Object.entries(WIDGET_FROGS)) {
-  const svg = pose(frog(keep)).replace('<svg viewBox="0 0 270 230"', '<svg viewBox="0 -60 270 290"').replace(/<\/svg>\s*$/, defs + extra.join('') + '</svg>\n');
-  if (!svg.startsWith('<svg viewBox="0 -60 270 290"')) throw new Error('The scene frog no longer has viewBox 0 0 270 230; review the canvas');
+  const svg = pose(frog(keep)).replace('<svg viewBox="0 0 270 230"', `<svg viewBox="${WIDGET_CANVAS}"`).replace(/<\/svg>\s*$/, defs + extra.join('') + '</svg>\n');
+  if (!svg.startsWith(`<svg viewBox="${WIDGET_CANVAS}"`)) throw new Error('The scene frog no longer has viewBox 0 0 270 230; review the canvas');
   execFileSync('python3', ['-c', `import sys, cairosvg
 cairosvg.svg2png(bytestring=sys.stdin.buffer.read(), write_to=${JSON.stringify(`public/widget/frog-${name}.png`)}, output_width=1024)`], {input: svg});
 }
