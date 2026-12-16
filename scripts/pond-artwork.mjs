@@ -13,8 +13,9 @@
 //                                        (WIDGET_FROGS below). Built from the same frog plus the app's own
 //                                        reaction props (public/frog-interactions.js: BASE, DETAILS,
 //                                        MATERIALS, materials()), wrapped as the app wraps them. Only the
-//                                        warm hat (WARM_HAT) is drawn here: the app has none (owner
-//                                        approved the artwork, 16 December 2026). Fixed addresses: the
+//                                        warm hat (WARM_HAT) and the umbrella frog's raised right foreleg
+//                                        (RAISED_RIGHT_LEG) are drawn here: the app has neither (owner
+//                                        approved both, 16 December 2026). Fixed addresses: the
 //                                        widget loads them by name. frog-neutral, frog-snow and frog-storm
 //                                        are the SL-003 images, kept until the widget uses the new names.
 // Needs Python with Pillow and cairosvg (pip install cairosvg).
@@ -76,21 +77,41 @@ const prop = art => {
   return `<g fill="#42624f" stroke="#496753" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${art.replaceAll('RX-', 'w-')}</g>`;
 };
 const appProp = name => { if (!(name in BASE)) throw new Error(`prop ${name} not found in public/frog-interactions.js`); return prop(BASE[name] + (DETAILS[name] || '')); };
+// The umbrella frog raises its right front leg to the stick (owner feedback, 16 December 2026, 20:30: "need to fix the
+// frog extra hand when holding the umbrella - need to raise his front hand/leg instead"; image approved 20:35).
+// The app's umbrella prop brings its own paw on the stick (UMBRELLA_PAW) for the app's articulated frog, which lifts an
+// arm to it; on the standing scene frog that paw was a third hand. So the prop is used without its paw, the scene frog's
+// right foreleg and paw leave the ground, and the same leg rises from its resting root at 178,188 to the grip, drawn in
+// the app's foreleg stroke (15 wide, #6cab50) and the rig's hand size (ellipse rx 10 ry 7, turned 15°). This curve is
+// new artwork, like the warm hat: an owner-approved exception to "never redraw an app's mascot" (README, Rules).
+const UMBRELLA_PAW = '<path d="M199 142q8-6 16-1" fill="none" stroke="#75b557" stroke-width="10"/>';
+const GRIP = [207, 142];   // where the prop's own paw held the stick
+const umbrellaProp = () => {
+  if (!BASE.umbrella.includes(UMBRELLA_PAW)) throw new Error('The umbrella prop no longer has its own paw; review the umbrella frog by hand');
+  return prop(BASE.umbrella.replace(UMBRELLA_PAW, '') + (DETAILS.umbrella || ''));
+};
+const RAISED_RIGHT_LEG = `<path d="M178 188 Q${GRIP[0] + 20} ${GRIP[1] + 40} ${GRIP[0]} ${GRIP[1]}" fill="none" stroke="#6cab50" stroke-width="15" stroke-linecap="round"/>`
+  + `<ellipse rx="10" ry="7" transform="translate(${GRIP[0]} ${GRIP[1]}) rotate(15)" fill="#81bd59" stroke="#568b47" stroke-width="1.5"/>`;
+const RIGHT_FORELEG = ' M178 188 Q187 215 197 213', RIGHT_PAW = '<ellipse cx="197" cy="213" rx="22" ry="9" fill="#81bd59" stroke="#568b47" stroke-width="1.5"/>';
+const raiseRightLeg = svg => {
+  if (!svg.includes(RIGHT_FORELEG) || !svg.includes(RIGHT_PAW)) throw new Error('The scene frog right foreleg changed; review the umbrella frog by hand');
+  return svg.replace(RIGHT_FORELEG, '').replace(RIGHT_PAW, '');
+};
 // New: a knitted warm hat in the app's colours (blue and cream materials), in the frog's 270x230 space.
 const WARM_HAT = '<path d="M80 20Q78-30 137-33Q196-30 194 20Z" fill="#7693bb"/><path d="M104 14Q106-20 124-29M137 14V-32M170 14Q168-20 150-29" fill="none" stroke="#5f7fa8" stroke-width="2"/><path d="M74 10Q137-4 200 10L201 30Q137 17 73 30Z" fill="#f6eedc"/><path d="M90 13v14M110 10v14M130 8v14M150 8v14M170 10v14M188 12v14" fill="none" stroke="#dfcdb7" stroke-width="2"/><circle cx="137" cy="-40" r="13" fill="#f6eedc"/>';
 const WIDGET_FROGS = {
   plain: [null, []],                                  // cloudy and fog by day
   sunglasses: [null, [appProp('glasses')]],           // clear by day
   sunhat: [null, [appProp('sunhat'), appProp('glasses')]],   // hot and clear by day
-  umbrella: [null, [appProp('umbrella')]],            // rain, day and night
-  'storm-umbrella': ['frog-brows', [appProp('umbrella')]],   // storm, day and night
+  umbrella: [null, [umbrellaProp(), RAISED_RIGHT_LEG], raiseRightLeg],                 // rain, day and night
+  'storm-umbrella': ['frog-brows', [umbrellaProp(), RAISED_RIGHT_LEG], raiseRightLeg], // storm, day and night
   warm: ['frog-scarf', [prop(WARM_HAT)]],             // snow or cold by day
   nightcap: [null, [appProp('cap')]],                 // clear, cloudy and fog at night
   'night-warm': ['frog-scarf', [appProp('cap')]],     // snow or cold at night
 };
 mkdirSync('public/widget', {recursive: true});
-for (const [name, [keep, extra]] of Object.entries(WIDGET_FROGS)) {
-  const svg = frog(keep).replace('<svg viewBox="0 0 270 230"', '<svg viewBox="0 -60 270 290"').replace(/<\/svg>\s*$/, defs + extra.join('') + '</svg>\n');
+for (const [name, [keep, extra, pose = s => s]] of Object.entries(WIDGET_FROGS)) {
+  const svg = pose(frog(keep)).replace('<svg viewBox="0 0 270 230"', '<svg viewBox="0 -60 270 290"').replace(/<\/svg>\s*$/, defs + extra.join('') + '</svg>\n');
   if (!svg.startsWith('<svg viewBox="0 -60 270 290"')) throw new Error('The scene frog no longer has viewBox 0 0 270 230; review the canvas');
   execFileSync('python3', ['-c', `import sys, cairosvg
 cairosvg.svg2png(bytestring=sys.stdin.buffer.read(), write_to=${JSON.stringify(`public/widget/frog-${name}.png`)}, output_width=1024)`], {input: svg});
