@@ -14,3 +14,7 @@
   Cache-Control: public, max-age=0, must-revalidate
 /site.css
   Cache-Control: public, max-age=0, must-revalidate
+# SL-003: frog images for the owner's Pond Weather Home Screen widget, loaded by fixed name (no ?v=),
+# so they are rechecked on every load like the images above.
+/widget/*
+  Cache-Control: public, max-age=0, must-revalidate
