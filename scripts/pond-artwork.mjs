@@ -15,9 +15,9 @@
 //                                        MATERIALS, materials()), wrapped as the app wraps them. Only the
 //                                        warm hat (WARM_HAT) and the umbrella frog's raised right foreleg
 //                                        (RAISED_RIGHT_LEG) are drawn here: the app has neither (owner
-//                                        approved both, 16 December 2026). Fixed addresses: the
-//                                        widget loads them by name. frog-neutral, frog-snow and frog-storm
-//                                        are the SL-003 images, kept until the widget uses the new names.
+//                                        approved both, 16 December 2026). Fixed names: the
+//                                        widget loads them by name with ?v=<set> (its FROG_SET; raise it
+//                                        with every new set, or phones keep the old pictures).
 // Needs Python with Pillow and cairosvg (pip install cairosvg).
 // Never use public/pond-hop-frog.svg: that is the frog of the Pond Hop mini-game.
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
