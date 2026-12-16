@@ -15,7 +15,8 @@
 //                                        MATERIALS, materials()), wrapped as the app wraps them. Only the
 //                                        warm hat (WARM_HAT) is drawn here: the app has none (owner
 //                                        approved the artwork, 16 December 2026). Fixed addresses: the
-//                                        widget loads them by name.
+//                                        widget loads them by name. frog-neutral, frog-snow and frog-storm
+//                                        are the SL-003 images, kept until the widget uses the new names.
 // Needs Python with Pillow and cairosvg (pip install cairosvg).
 // Never use public/pond-hop-frog.svg: that is the frog of the Pond Hop mini-game.
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
@@ -82,7 +83,7 @@ const WIDGET_FROGS = {
   sunglasses: [null, [appProp('glasses')]],           // clear by day
   sunhat: [null, [appProp('sunhat'), appProp('glasses')]],   // hot and clear by day
   umbrella: [null, [appProp('umbrella')]],            // rain, day and night
-  storm: ['frog-brows', [appProp('umbrella')]],       // storm, day and night
+  'storm-umbrella': ['frog-brows', [appProp('umbrella')]],   // storm, day and night
   warm: ['frog-scarf', [prop(WARM_HAT)]],             // snow or cold by day
   nightcap: [null, [appProp('cap')]],                 // clear, cloudy and fog at night
   'night-warm': ['frog-scarf', [appProp('cap')]],     // snow or cold at night
