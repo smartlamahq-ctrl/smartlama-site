@@ -13,8 +13,9 @@
 //                                        (WIDGET_FROGS below). Built from the same frog plus the app's own
 //                                        reaction props (public/frog-interactions.js: BASE, DETAILS,
 //                                        MATERIALS, materials()), wrapped as the app wraps them. Only the
-//                                        warm hat (WARM_HAT) is drawn here: the app has none (owner
-//                                        approved the artwork, 16 December 2026). Fixed addresses: the
+//                                        warm hat (WARM_HAT) and the umbrella frog's raised right foreleg
+//                                        (RAISED_RIGHT_LEG) are drawn here: the app has neither (owner
+//                                        approved both, 16 December 2026). Fixed addresses: the
 //                                        widget loads them by name. frog-neutral, frog-snow and frog-storm
 //                                        are the SL-003 images, kept until the widget uses the new names.
 // Needs Python with Pillow and cairosvg (pip install cairosvg).
@@ -80,8 +81,9 @@ const appProp = name => { if (!(name in BASE)) throw new Error(`prop ${name} not
 // frog extra hand when holding the umbrella - need to raise his front hand/leg instead"; image approved 20:35).
 // The app's umbrella prop brings its own paw on the stick (UMBRELLA_PAW) for the app's articulated frog, which lifts an
 // arm to it; on the standing scene frog that paw was a third hand. So the prop is used without its paw, the scene frog's
-// right foreleg and paw leave the ground, and the same leg (the app's foreleg stroke and paw ellipse, as the app's rig
-// draws a raised arm: 15 wide, #6cab50, hand rx 10 ry 7 turned 15°) rises from its root at 178,188 to the grip.
+// right foreleg and paw leave the ground, and the same leg rises from its resting root at 178,188 to the grip, drawn in
+// the app's foreleg stroke (15 wide, #6cab50) and the rig's hand size (ellipse rx 10 ry 7, turned 15°). This curve is
+// new artwork, like the warm hat: an owner-approved exception to "never redraw an app's mascot" (README, Rules).
 const UMBRELLA_PAW = '<path d="M199 142q8-6 16-1" fill="none" stroke="#75b557" stroke-width="10"/>';
 const GRIP = [207, 142];   // where the prop's own paw held the stick
 const umbrellaProp = () => {
