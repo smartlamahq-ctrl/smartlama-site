@@ -8,10 +8,15 @@
 //                                        with the parts the app hides by default removed, exactly as
 //                                        its CSS does (.frog-scarf, .frog-brows: display none)
 //   public/images/pond-weather-icon.webp the app icon (public/branding/icon-180.png), 128 px
-//   public/widget/frog-neutral.png       SL-003: the same frog as a 1024 px wide PNG for the owner's
-//   public/widget/frog-snow.png          Home Screen widget (PW-083.1), plus the two weather
-//   public/widget/frog-storm.png         variants the app shows: scarf (snow) and brows (storm).
-//                                        Fixed addresses: the widget loads them by name.
+//   public/widget/frog-*.png             SL-004: the frog for the owner's Home Screen widget (PW-083.1),
+//                                        1024 px wide, one for each kind of weather by day and night
+//                                        (WIDGET_FROGS below). Built from the same frog plus the app's own
+//                                        reaction props (public/frog-interactions.js: BASE, DETAILS,
+//                                        MATERIALS, materials()), wrapped as the app wraps them. Only the
+//                                        warm hat (WARM_HAT) is drawn here: the app has none (owner
+//                                        approved the artwork, 16 December 2026). Fixed addresses: the
+//                                        widget loads them by name. frog-neutral, frog-snow and frog-storm
+//                                        are the SL-003 images, kept until the widget uses the new names.
 // Needs Python with Pillow and cairosvg (pip install cairosvg).
 // Never use public/pond-hop-frog.svg: that is the frog of the Pond Hop mini-game.
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
@@ -52,10 +57,42 @@ writeFileSync('public/images/pond-frog.svg', svg);
 execFileSync('python3', ['-c', `from PIL import Image
 im = Image.open(${JSON.stringify(join(app, 'public/branding/icon-180.png'))}).convert('RGB').resize((128, 128), Image.LANCZOS)
 im.save('public/images/pond-weather-icon.webp', 'WEBP', quality=90, method=6)`]);
-// SL-003: widget images, rendered from the same SVG text (1024 px wide, transparent background).
+// SL-004: widget images (1024 px wide, transparent background), all on 1 canvas with room above the
+// head for hats and the umbrella, so the frog keeps its size from image to image.
+const props = readFileSync(join(app, 'public/frog-interactions.js'), 'utf8');
+const table = name => {
+  const start = props.indexOf(`const ${name}={`);
+  if (start < 0) throw new Error(`${name} not found in public/frog-interactions.js; review the props by hand`);
+  return Object.fromEntries([...props.slice(start, props.indexOf('\n};', start)).matchAll(/\n ([a-zA-Z]+):'((?:[^'\\]|\\.)*)'/g)].map(m => [m[1], m[2]]));
+};
+const BASE = table('BASE'), DETAILS = table('DETAILS');
+const MATERIALS = Object.fromEntries([...props.slice(props.indexOf('const MATERIALS='), props.indexOf('};', props.indexOf('const MATERIALS='))).matchAll(/'(#[0-9a-f]{6})':'([a-z]+)'/g)].map(m => [m[1], m[2]]));
+const head = 'function materials(id){return `', at = props.indexOf(head);
+if (at < 0 || !Object.keys(MATERIALS).length) throw new Error('materials not found in public/frog-interactions.js; review the props by hand');
+const defs = props.slice(at + head.length, props.indexOf('`}', at)).replaceAll('${id}', 'w');
+// The app's wrapper for a prop (reactionArtwork), with its materials as gradients.
+const prop = art => {
+  for (const [color, material] of Object.entries(MATERIALS)) art = art.replaceAll(`fill="${color}"`, `fill="url(#w-${material})"`);
+  return `<g fill="#42624f" stroke="#496753" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${art.replaceAll('RX-', 'w-')}</g>`;
+};
+const appProp = name => { if (!(name in BASE)) throw new Error(`prop ${name} not found in public/frog-interactions.js`); return prop(BASE[name] + (DETAILS[name] || '')); };
+// New: a knitted warm hat in the app's colours (blue and cream materials), in the frog's 270x230 space.
+const WARM_HAT = '<path d="M80 20Q78-30 137-33Q196-30 194 20Z" fill="#7693bb"/><path d="M104 14Q106-20 124-29M137 14V-32M170 14Q168-20 150-29" fill="none" stroke="#5f7fa8" stroke-width="2"/><path d="M74 10Q137-4 200 10L201 30Q137 17 73 30Z" fill="#f6eedc"/><path d="M90 13v14M110 10v14M130 8v14M150 8v14M170 10v14M188 12v14" fill="none" stroke="#dfcdb7" stroke-width="2"/><circle cx="137" cy="-40" r="13" fill="#f6eedc"/>';
+const WIDGET_FROGS = {
+  plain: [null, []],                                  // cloudy and fog by day
+  sunglasses: [null, [appProp('glasses')]],           // clear by day
+  sunhat: [null, [appProp('sunhat'), appProp('glasses')]],   // hot and clear by day
+  umbrella: [null, [appProp('umbrella')]],            // rain, day and night
+  'storm-umbrella': ['frog-brows', [appProp('umbrella')]],   // storm, day and night
+  warm: ['frog-scarf', [prop(WARM_HAT)]],             // snow or cold by day
+  nightcap: [null, [appProp('cap')]],                 // clear, cloudy and fog at night
+  'night-warm': ['frog-scarf', [appProp('cap')]],     // snow or cold at night
+};
 mkdirSync('public/widget', {recursive: true});
-for (const [name, keep] of [['neutral', null], ['snow', 'frog-scarf'], ['storm', 'frog-brows']]) {
+for (const [name, [keep, extra]] of Object.entries(WIDGET_FROGS)) {
+  const svg = frog(keep).replace('<svg viewBox="0 0 270 230"', '<svg viewBox="0 -60 270 290"').replace(/<\/svg>\s*$/, defs + extra.join('') + '</svg>\n');
+  if (!svg.startsWith('<svg viewBox="0 -60 270 290"')) throw new Error('The scene frog no longer has viewBox 0 0 270 230; review the canvas');
   execFileSync('python3', ['-c', `import sys, cairosvg
-cairosvg.svg2png(bytestring=sys.stdin.buffer.read(), write_to=${JSON.stringify(`public/widget/frog-${name}.png`)}, output_width=1024)`], {input: frog(keep)});
+cairosvg.svg2png(bytestring=sys.stdin.buffer.read(), write_to=${JSON.stringify(`public/widget/frog-${name}.png`)}, output_width=1024)`], {input: svg});
 }
-console.log('Wrote public/images/pond-frog.svg, public/images/pond-weather-icon.webp and public/widget/frog-{neutral,snow,storm}.png');
+console.log(`Wrote public/images/pond-frog.svg, public/images/pond-weather-icon.webp and ${Object.keys(WIDGET_FROGS).length} widget frogs in public/widget/`);
