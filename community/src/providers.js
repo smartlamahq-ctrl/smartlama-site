@@ -2,6 +2,8 @@
 // Codes are exchanged server to server over TLS, so an ID token from the token endpoint is trusted without a signature
 // check (OpenID Connect Core 3.1.3.7); its audience is still checked.
 
+// Discord asks API clients to name themselves.
+const UA = "SmartLamaCommunity (https://community.smartlama.app, 1)";
 const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const jwtPayload = token => JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
 
@@ -15,6 +17,7 @@ export const PROVIDERS = {
     async subject(tokens, env) {
       const p = jwtPayload(tokens.id_token);
       if (p.aud !== env.GOOGLE_CLIENT_ID) throw new Error("Google: wrong audience");
+      if (!(p.exp * 1000 > Date.now())) throw new Error("Google: expired token");
       if (!["https://accounts.google.com", "accounts.google.com"].includes(p.iss)) throw new Error("Google: wrong issuer");
       return String(p.sub);
     },
@@ -28,7 +31,8 @@ export const PROVIDERS = {
     async subject(tokens, env) {
       const p = jwtPayload(tokens.id_token);
       if (p.aud !== env.MICROSOFT_CLIENT_ID) throw new Error("Microsoft: wrong audience");
-      if (!/^https:\/\/login\.microsoftonline\.com\/[0-9a-f-]+\/v2\.0$/.test(p.iss)) throw new Error("Microsoft: wrong issuer");
+      if (p.iss !== "https://login.microsoftonline.com/" + p.tid + "/v2.0" || !/^[0-9a-f-]{36}$/.test(String(p.tid))) throw new Error("Microsoft: wrong issuer");
+      if (!(p.exp * 1000 > Date.now())) throw new Error("Microsoft: expired token");
       return String(p.tid) + ":" + String(p.sub);   // sub is unique per app; tid keeps tenants apart
     },
   },
@@ -39,7 +43,7 @@ export const PROVIDERS = {
     scope: "identify",
     pkce: true,
     async subject(tokens) {
-      const r = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: "Bearer " + tokens.access_token } });
+      const r = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: "Bearer " + tokens.access_token, "User-Agent": UA } });
       if (!r.ok) throw new Error("Discord: profile " + r.status);
       return String((await r.json()).id);
     },
@@ -68,7 +72,7 @@ const secretOf = (name, env) => env[name.toUpperCase() + "_CLIENT_SECRET"];
 const at = (v, env) => (typeof v === "function" ? v(env) : v);
 
 // Providers with both a client ID and a secret set.
-export const enabledProviders = env => Object.keys(PROVIDERS).filter(n => idOf(n, env) && secretOf(n, env));
+export const enabledProviders = env => Object.keys(PROVIDERS).filter(n => idOf(n, env) && secretOf(n, env) && (n !== "facebook" || /^v\d+\.\d+$/.test(env.FACEBOOK_API_VERSION || "")));
 
 export function randomToken(bytes = 32) { return b64url(crypto.getRandomValues(new Uint8Array(bytes))); }
 
@@ -87,7 +91,7 @@ export async function accountId(name, env, code, verifier) {
   const p = PROVIDERS[name];
   const form = { client_id: idOf(name, env), client_secret: secretOf(name, env), code, grant_type: "authorization_code", redirect_uri: env.SITE_ORIGIN + "/auth/" + name + "/callback" };
   if (p.pkce) form.code_verifier = verifier;
-  const r = await fetch(at(p.token, env), { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, body: new URLSearchParams(form) });
+  const r = await fetch(at(p.token, env), { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", "User-Agent": UA }, body: new URLSearchParams(form) });
   if (!r.ok) throw new Error(p.label + ": token " + r.status);
   const tokens = await r.json();
   const id = await p.subject(tokens, env);

@@ -1,7 +1,7 @@
 """Local smoke test of the community board (SL-006).
 
 Needs `wrangler dev` running on http://localhost:8787 with a fresh local database (schema.sql, then seed.sql) and
-community/.dev.vars holding HASH_KEY, DEV_LOGIN=1, SITE_ORIGIN=http://localhost:8787 and ADMIN_USER_IDS=1.
+community/.dev.vars written by test/devvars.py (the test person "alice" is the owner; a fake Google client).
 DEV_LOGIN enables a test sign-in on localhost only; it is never set on the live board.
 Usage: python3 community/test/smoke.py
 """
@@ -33,11 +33,11 @@ class Person:
                 headers["Origin"] = origin
         c.request(method, path, body=body, headers=headers)
         r = c.getresponse()
-        text = r.read().decode()
-        sc = r.getheader("Set-Cookie")
-        if sc:
+        text = r.read().decode(errors="replace")
+        for sc in r.msg.get_all("Set-Cookie") or []:
             v = sc.split(";")[0]
-            self.cookie = None if v.endswith("=") else v
+            if v.startswith("__Host-board="):
+                self.cookie = None if v.endswith("=") else v
         return r.status, r.getheader("Location"), text
 
     def csrf(self):
@@ -47,6 +47,11 @@ class Person:
 
     def signin(self, who, link=False):
         return self.req("GET", f"/auth/dev/callback?as={who}" + ("&link=1" if link else ""))
+
+
+def has(t, label, n):
+    """A vote count in either view: buttons (signed in) or plain text (signed out)."""
+    return re.search(label + r' (<span class="n">)?' + str(n) + '<', t) is not None
 
 
 def check(name, ok):
@@ -98,7 +103,7 @@ check("pending idea not on the board", "Rain sounds" not in t)
 _, _, t = alice.req("GET", "/admin")
 check("owner sees the waiting idea, escaped", "&lt;script&gt;alert(1)&lt;/script&gt; Rain sounds" in t and "<script>alert" not in t)
 new_id = re.findall(r'name="idea" value="(\d+)"', t)[0]
-alice.req("POST", "/admin/decide", {"idea": new_id, "to": "approved"})
+alice.req("POST", "/admin/decide", {"idea": new_id, "to": "approved", "seen": "Alice A"})
 _, _, t = anon.req("GET", "/")
 check("approved idea shows with the author's name", "Rain sounds" in t and "Alice A" in t)
 
@@ -109,26 +114,65 @@ check("admin page hidden from others", s == 404)
 bob.req("POST", "/vote", {"idea": idea, "value": "good"})
 alice.req("POST", "/vote", {"idea": idea, "value": "neutral"})
 _, _, t = anon.req("GET", "/")
-check("two people, two votes", 'Good <span class="n">1<' in t and 'Neutral <span class="n">1<' in t)
+check("two people, two votes", has(t, "Good", 1) and has(t, "Neutral", 1))
 
-s, loc, _ = alice.signin("bob", link=True)
+s, loc, _ = alice.signin("bob", link=True)  # what the POST to /auth/dev/start leads to
 check("linking an account that has its own votes merges them", s == 303 and loc == "/account?n=linked")
 _, _, t = anon.req("GET", "/")
 first = t.split('id="idea-' + idea + '"')[1].split("</article>")[0]
-check("after merging: one vote, the newer one (neutral)", 'Neutral <span class="n">1<' in first and 'Good <span class="n">0<' in first)
+check("after merging: one vote, the newer one (neutral)", has(first, "Neutral", 1) and has(first, "Good", 0))
 s, loc, _ = bob.req("GET", "/account")
 check("the merged account's old session ends", s == 303 and loc == "/signin")
 
 for i in range(3):
     alice.req("POST", "/ideas", {"title": f"Idea {i}", "body": "Something nice to have in the app."})
 s, loc, _ = alice.req("POST", "/ideas", {"title": "One more", "body": "Something nice to have in the app."})
-check("at most 3 waiting ideas", loc == "/?n=busy")
+check("at most 3 waiting ideas", loc == "/?n=busy-waiting")
 
 s, loc, _ = alice.req("POST", "/account/delete", {"sure": "yes"})
 check("account deleted", s == 303 and loc == "/?n=deleted" and alice.cookie is None)
 _, _, t = anon.req("GET", "/")
 check("deleted person's approved idea stays without the name", "Rain sounds" in t and "Alice A" not in t)
-check("deleted person's votes gone", 'Neutral <span class="n">0<' in t.split('id="idea-' + idea + '"')[1].split("</article>")[0])
+check("deleted person's votes gone", has(t.split('id="idea-' + idea + '"')[1].split("</article>")[0], "Neutral", 0))
+
+
+# --- protections added after review ---
+s, _, _ = anon.req("GET", "/images/moon-phases.png")
+check("the idea's pictures are served", s == 200)
+
+carol = Person()
+c = http.client.HTTPConnection(HOST, PORT, timeout=10); c.request("GET", "/auth/google/start"); r = c.getresponse(); r.read()
+loc, sc = r.getheader("Location") or "", (r.msg.get_all("Set-Cookie") or [""])[0]
+q = urllib.parse.parse_qs(urllib.parse.urlparse(loc).query)
+check("Google sign-in starts at Google with PKCE, state and the exact callback",
+      loc.startswith("https://accounts.google.com/o/oauth2/v2/auth?") and q.get("code_challenge_method") == ["S256"] and q.get("scope") == ["openid"]
+      and q.get("redirect_uri") == [ORIGIN + "/auth/google/callback"] and q.get("state"))
+check("the sign-in state is also kept in this browser", sc.startswith("__Host-oauth=" + q["state"][0]) and "HttpOnly" in sc)
+s, loc2, _ = carol.req("GET", "/auth/google/callback?state=" + q["state"][0] + "&code=x")
+check("a sign-in link finished in another browser is refused", loc2 == "/?n=failed" and carol.cookie is None)
+
+c = http.client.HTTPConnection("127.0.0.1", PORT, timeout=10); c.request("GET", "/auth/dev/callback?as=mallory"); r = c.getresponse(); r.read()
+check("test sign-in refused on any address but localhost", r.status == 404)
+
+dan = Person(); dan.signin("dan"); dan.req("POST", "/account/name", {"name": "Dan"})
+s, _, _ = dan.req("POST", "/account/name", {"name": "Smart Lama"})
+check("the site's own name is reserved", s == 400)
+s, _, _ = dan.req("POST", "/vote", {"idea": "toString", "value": "toString"})
+check("odd form values are ignored, not an error", s == 303)
+dan.req("POST", "/ideas", {"title": "Wind \u202ehint", "body": "Show the wind as a little arrow."})
+owner = Person(); owner.signin("alice")
+_, _, t = owner.req("GET", "/admin")
+check("control characters are removed from ideas", "Wind hint" in t and "\u202e" not in t)
+dan_idea = re.search(r'name="idea" value="(\d+)"><input type="hidden" name="seen" value="Dan"', t).group(1)
+dan.req("POST", "/account/name", {"name": "Dan Changed"})
+s, loc, _ = owner.req("POST", "/admin/decide", {"idea": dan_idea, "to": "approved", "seen": "Dan"})
+check("approval refused when the name changed after the owner looked", loc == "/admin?n=changed")
+_, _, t = anon.req("GET", "/")
+check("so the unchecked name is not public", "Dan Changed" not in t)
+
+eve = Person(); eve.signin("eve")
+s, _, _ = eve.req("GET", "/admin")
+check("owner page needs an owner sign-in, not a number", s == 404)
 
 s, _, _ = anon.req("GET", "/privacy")
 check("privacy page", s == 200)

@@ -2,7 +2,7 @@
 -- No email address, real name or provider account ID is stored: only a keyed hash of the provider's account ID.
 
 CREATE TABLE IF NOT EXISTS users (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,   -- never re-used
   name TEXT NOT NULL,                 -- display name the person chose
   created_at INTEGER NOT NULL
 );
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS oauth_states (
 );
 
 CREATE TABLE IF NOT EXISTS ideas (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,  -- NULL for Smart Lama's own ideas
   author TEXT,                        -- the name shown, fixed when the owner approves the idea
   title TEXT NOT NULL,

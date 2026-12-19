@@ -1,6 +1,6 @@
 # Pond Weather community board
 
-`community.smartlama.app` ([SL-006](https://github.com/smartlamahq-ctrl/smartlama-site/issues/23)): one thread of ideas for Pond Weather. People sign in with Google, Microsoft, Discord or Facebook, share ideas, and vote good, neutral or bad. New ideas show only after the owner approves them on `/admin`.
+`community.smartlama.app` ([SL-006](https://github.com/smartlamahq-ctrl/smartlama-site/issues/23)): one thread of ideas for Pond Weather. People sign in with Google, Microsoft, Discord or Facebook, share ideas, and vote good, neutral or bad. New ideas show only after the owner approves them on `/admin`, with the display name the owner saw.
 
 Unlike the front page, this is a small Worker with a D1 database (Workers Free and D1 Free, zero cost). It has no dependencies and no build step.
 
@@ -19,7 +19,7 @@ No email address, real name, picture or provider account ID. Each sign-in is sto
 
 ## Settings
 
-Plain values (`wrangler.jsonc` `vars`): `SITE_ORIGIN`, `ADMIN_USER_IDS` (board user numbers of the owner, comma-separated), each provider's client ID, `FACEBOOK_API_VERSION`, `TURNSTILE_SITE_KEY`.
+Plain values (`wrangler.jsonc` `vars`, changed only there, never in the dashboard, because each deploy writes them): `SITE_ORIGIN`, `ADMIN_SUBJECTS` (the owner's sign-ins as `provider:hash`, comma-separated; the owner page follows these, never a user number), each provider's client ID, `FACEBOOK_API_VERSION` (a current Graph API version, `vN.0`), `TURNSTILE_SITE_KEY`. Rate limiting: the free Workers binding `LIMIT` (30 a minute per address for sign-in starts and form posts).
 
 Secrets, set in the Cloudflare dashboard (Workers → `smartlama-community` → Settings → Variables and secrets), never in this repository or in chat: `HASH_KEY` (64 random hex characters; changing it signs everyone out and disconnects every sign-in), `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_SECRET`, `DISCORD_CLIENT_SECRET`, `FACEBOOK_CLIENT_SECRET`, `TURNSTILE_SECRET`. A provider's button shows only when its client ID and secret are both set; Turnstile runs on new ideas only when both its keys are set.
 
@@ -28,23 +28,29 @@ Secrets, set in the Cloudflare dashboard (Workers → `smartlama-community` → 
 Each provider needs an app under the SmartLama account, with this exact redirect address:
 `https://community.smartlama.app/auth/<provider>/callback` (`google`, `microsoft`, `discord`, `facebook`).
 
+Before the providers: the consent screens must show only the brand (Smart Lama, `hello@smartlama.app`, the brand Gmail), never a personal name: Discord apps under a Developer Team named Smart Lama; Microsoft with a publisher domain on `smartlama.app` or a brand-named tenant. Every provider gets the privacy page `https://community.smartlama.app/privacy` and, where it asks for terms, `https://community.smartlama.app/privacy#ideas`.
+
 | Provider | Where | Scope asked |
 | --- | --- | --- |
-| Google | Google Cloud console → APIs & Services → Credentials → OAuth client ID (Web application); consent screen with the app name, support email and the privacy page | `openid` |
-| Microsoft | Microsoft Entra admin centre → App registrations; supported accounts: any organisation and personal Microsoft accounts; a client secret under Certificates & secrets | `openid` |
+| Google | Google Cloud console → APIs & Services → Credentials → OAuth client ID (Web application); consent screen with the app name, the brand support email and the privacy page, published ("In production"; with only `openid` no verification is needed) | `openid` |
+| Microsoft | Microsoft Entra admin centre → App registrations; supported accounts: any organisation and personal Microsoft accounts; the redirect address under the **Web** platform; a client secret under Certificates & secrets | `openid` |
 | Discord | Discord Developer Portal → Applications → OAuth2 | `identify` |
-| Facebook | Meta for Developers → Create app → Facebook Login; Valid OAuth Redirect URIs; the app must be live for the public | `public_profile` |
+| Facebook | Meta for Developers → Create app → Facebook Login; Valid OAuth Redirect URIs; Privacy Policy URL and Data Deletion Instructions URL `https://community.smartlama.app/privacy#delete`; the app must be Live for the public | `public_profile` |
 
 ## Deploy
 
 Until 1 January 2027: from Claude's workspace through the Cloudflare API; after that, a GitHub workflow (owner, 20 December 2026). Every deploy needs the owner's explicit approval, like the front page.
-First deploy: create the D1 database `smartlama-community` and put its ID in `wrangler.jsonc`; run `schema.sql` then `seed.sql`; upload the Worker with `public/`; set `HASH_KEY`; attach `community.smartlama.app` as a Workers custom domain through the API. After the owner first signs in, set `ADMIN_USER_IDS` to the owner's board user number.
+- First deploy: create the D1 database `smartlama-community` and put its ID in `wrangler.jsonc`; run `schema.sql` then `seed.sql`; upload the Worker with `public/`; set `HASH_KEY` (generated in the workspace and sent straight to the API, never printed); attach `community.smartlama.app` as a Workers custom domain through the API.
+- An upload through the API removes every binding its metadata doesn't list: it must list the D1 and rate-limit bindings and the plain values, and keep the secrets with `keep_bindings: ["secret_text"]`. Losing `HASH_KEY` disconnects every sign-in for good.
+- The owner page: the owner signs in, sets a one-time display name and tells it in chat; the owner's sign-in hashes are read from D1 by that name and put in `ADMIN_SUBJECTS`; then the owner sets their real display name.
+- Order: the board goes live first; the front page, which links to it, deploys only after the board works (front-page rule).
+- `DEV_LOGIN` is never set on the live board (the test sign-in also refuses any `https` site and any address but `localhost`).
 
 ## Local test
 
 ```sh
 cd community
-printf 'HASH_KEY=%s\nDEV_LOGIN=1\nSITE_ORIGIN=http://localhost:8787\nADMIN_USER_IDS=1\n' "$(openssl rand -hex 32)" > .dev.vars
+python3 test/devvars.py
 sh test/reset.sh "$(command -v wrangler)"
 wrangler dev --port 8787 &
 python3 test/smoke.py
