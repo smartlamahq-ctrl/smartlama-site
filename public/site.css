@@ -146,3 +146,7 @@ p:last-child { margin-bottom: 0; }
 /* Text pages (privacy, not found) */
 .page.narrow { max-width: 44rem; margin-top: 2rem; }
 .narrow h2 { font-size: 1.15rem; margin-top: 1.5rem; }
+
+/* Link to the Pond Weather community board (SL-006) */
+.community-link { margin: 1rem 0 0; color: var(--ink-soft); }
+.community-link a { font-weight: 700; }
