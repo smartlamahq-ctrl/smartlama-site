@@ -1,0 +1,26 @@
+// Pond Weather community board (SL-006): community.smartlama.app.
+// Workers Free and D1 Free: zero cost. The address is attached as a Workers custom domain through the Cloudflare API.
+// Secrets (set by the owner in the Cloudflare dashboard, never in this file or in chat):
+//   HASH_KEY, GOOGLE_CLIENT_SECRET, MICROSOFT_CLIENT_SECRET, DISCORD_CLIENT_SECRET, FACEBOOK_CLIENT_SECRET, TURNSTILE_SECRET.
+// A sign-in button shows only when both its client ID (below) and its secret are set.
+{
+  "name": "smartlama-community",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": false },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "smartlama-community", "database_id": "SET_AT_FIRST_DEPLOY" }
+  ],
+  "vars": {
+    "SITE_ORIGIN": "https://community.smartlama.app",
+    "ADMIN_USER_IDS": "",
+    "GOOGLE_CLIENT_ID": "",
+    "MICROSOFT_CLIENT_ID": "",
+    "DISCORD_CLIENT_ID": "",
+    "FACEBOOK_CLIENT_ID": "",
+    "FACEBOOK_API_VERSION": "v26.0",
+    "TURNSTILE_SITE_KEY": ""
+  },
+  "workers_dev": false,
+  "preview_urls": false
+}
