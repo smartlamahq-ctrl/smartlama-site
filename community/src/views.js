@@ -99,7 +99,7 @@ export function account({ user, linked, unlinked, csrf, welcome }) {
 ${welcome ? "<p>Choose the name that shows on ideas you share. It doesn't have to be your real name.</p>" : ""}
 <form method="post" action="/account/name">
 <input type="hidden" name="csrf" value="${esc(csrf)}">
-<label>Display name <input name="name" required minlength="2" maxlength="24" value="${esc(user.name)}" pattern="[\\p{L}\\p{N} ._\\-]{2,24}"></label>
+<label>Display name <input name="name" required minlength="2" maxlength="24" value="${esc(user.name)}" pattern="[\\p{L}\\p{M}\\p{N} ._\\-]{2,24}"></label>
 <button class="primary">${welcome ? "Save and go to the ideas" : "Save name"}</button>
 </form>
 ${welcome ? "" : `<h2>Sign-ins</h2>

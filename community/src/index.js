@@ -28,7 +28,8 @@ const redirect = (to, cookies = []) => {
 const now = () => Date.now();
 const intOf = v => { const n = Number(v); return Number.isSafeInteger(n) && n > 0 ? n : null; };
 // Text from people: no control or invisible formatting characters (direction overrides and the like); line breaks kept.
-const clean = (s, max) => String(s || "").replace(/\r\n?/g, "\n").replace(/\p{Cf}|(?!\n)\p{Cc}/gu, "").trim().slice(0, max);
+// Zero-width joiners and direction marks stay: emoji, Persian, Indic and mixed Hebrew or Arabic text need them.
+const clean = (s, max) => String(s || "").replace(/\r\n?/g, "\n").replace(/[\u202A-\u202E\u2066-\u2069\u200B\u2060\uFEFF\u00AD]|(?!\n)\p{Cc}/gu, "").trim().slice(0, max);
 
 async function hmac(env, text) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.HASH_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -74,10 +75,15 @@ async function checkPost(req, env, user) {
   try { return (await req.clone().formData()).get("csrf") === user.csrf; } catch { return false; }
 }
 
-// Free Workers rate limiting (binding LIMIT, per address). Without the binding nothing is limited.
-async function limited(env, req, kind) {
-  if (!env.LIMIT) return false;
-  const { success } = await env.LIMIT.limit({ key: kind + ":" + (req.headers.get("CF-Connecting-IP") || "?") });
+// Free Workers rate limiting (binding LIMIT): per person when signed in, else per address. On the live site a missing
+// binding refuses rather than letting everything through.
+async function limited(env, req, kind, user) {
+  if (!env.LIMIT) {
+    if (String(env.SITE_ORIGIN).startsWith("https:")) { console.error("LIMIT binding missing"); return true; }
+    return false;
+  }
+  const who = user ? "u" + user.id : "ip" + (req.headers.get("CF-Connecting-IP") || "?");
+  const { success } = await env.LIMIT.limit({ key: kind + ":" + who });
   return !success;
 }
 
@@ -136,11 +142,11 @@ const notFound = user => html(V.page({ title: "Not found", user, body: V.message
 async function handle(req, env) {
   const url = new URL(req.url), path = url.pathname, method = req.method;
   const user = await currentUser(req, env);
-  const notice = NOTICES[url.searchParams.get("n")] || "";
+  const n = url.searchParams.get("n"), notice = n && Object.hasOwn(NOTICES, n) ? NOTICES[n] : "";
 
   if (method === "POST") {
     if (!(await checkPost(req, env, user))) return html(V.page({ title: "Not allowed", user, body: V.message("Not allowed", "Please go back and try again.") }), 403);
-    if (await limited(env, req, "post")) return redirect("/?n=slow");
+    if (await limited(env, req, "post", user)) return redirect("/?n=slow");
   }
 
   if (path === "/" && method === "GET") return boardPage(req, env, user, notice);
@@ -161,7 +167,7 @@ async function handle(req, env) {
   if (start && (method === "GET" || method === "POST")) {
     const name = start[1];
     if (!enabledProviders(env).includes(name)) return redirect("/signin");
-    if (await limited(env, req, "start")) return redirect("/?n=slow");
+    if (await limited(env, req, "start", user)) return redirect("/?n=slow");
     const state = randomToken(24), verifier = randomToken(48);
     const linkUser = method === "POST" && user ? user.id : null;
     await env.DB.batch([
@@ -232,8 +238,10 @@ async function handle(req, env) {
 
   if (path === "/account/name" && method === "POST") {
     const name = clean((await req.formData()).get("name"), 40).replace(/\s+/g, " ");
-    const plain = name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-    if (!NAME_RE.test(name) || RESERVED.some(r => plain.includes(r)))
+    // Reserved as the whole name or a whole word, after folding look-alike letters.
+    const fold = t => t.normalize("NFKC").toLowerCase().replace(/[аα]/g, "a").replace(/[еε]/g, "e").replace(/[оο]/g, "o").replace(/[рρ]/g, "p").replace(/[сς]/g, "c").replace(/[і]/g, "i").replace(/[мμ]/g, "m").replace(/[тτ]/g, "t").replace(/[ѕ]/g, "s");
+    const words = fold(name).split(/[^\p{L}\p{N}]+/u).filter(Boolean), joined = words.join("");
+    if (!NAME_RE.test(name) || RESERVED.some(r => joined === r || words.includes(r) || joined.startsWith(r) && r === "smartlama"))
       return html(V.page({ title: "Name", user, body: V.message("Please choose another name", "2 to 24 letters, numbers, spaces, dots, dashes or underscores, and not the name of the site.") }), 400);
     await env.DB.prepare("UPDATE users SET name = ? WHERE id = ?").bind(name, user.id).run();
     return redirect("/?n=name");
@@ -306,7 +314,10 @@ async function handle(req, env) {
       // The name goes public only as the owner saw it on the page.
       const r = await env.DB.prepare(`UPDATE ideas SET status = 'approved', decided_at = ?, author = CASE WHEN user_id IS NULL THEN author ELSE ? END
         WHERE id = ? AND status IN ('pending', 'rejected') AND (user_id IS NULL OR (SELECT name FROM users WHERE id = ideas.user_id) = ?)`).bind(now(), seen, idea, seen).run();
-      if (!r.meta.changes) return redirect("/admin?n=changed");
+      if (!r.meta.changes) {
+        const now_ = await env.DB.prepare("SELECT status FROM ideas WHERE id = ?").bind(idea).first();
+        return redirect(now_?.status === "approved" ? "/admin" : "/admin?n=changed");
+      }
     } else if (to === "rejected") await env.DB.prepare("UPDATE ideas SET status = 'rejected', decided_at = ? WHERE id = ?").bind(now(), idea).run();
     return redirect("/admin");
   }
