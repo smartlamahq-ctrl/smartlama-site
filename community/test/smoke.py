@@ -307,6 +307,52 @@ una.req("POST", "/account/name", {"name": "Una"})
 free = Person(); free.signin("free"); s, loc, _ = free.req("POST", "/account/name", {"name": "Dana K"})
 check("a name freed by a rename can be taken", loc == "/?n=name")
 
+# --- staff titles in names (close-out, 20 December 2026) ---
+staff = Person(); staff.signin("staff-test")
+for bad in ["Pond Support", "Official Frog", "Mod", "Staff", "helpdesk", "Moderator Max"]:
+    s, _, _ = staff.req("POST", "/account/name", {"name": bad})
+    check(f"staff title {bad!r} refused", s == 400)
+for fine in ["Supporter", "Modern Toad", "Staffan"]:
+    s, loc, _ = staff.req("POST", "/account/name", {"name": fine})
+    check(f"{fine!r} is allowed (a word that only contains a staff title)", loc == "/?n=name")
+
+# --- the owner resets a name that breaks the rules ---
+rude = Person(); rude.signin("rude"); rude.req("POST", "/account/name", {"name": "Rude Name"})
+rude.req("POST", "/ideas", {"title": "Hail warnings", "body": "Warn me before hail arrives."})
+_, _, t = owner.req("GET", "/admin")
+rid = re.search(r'<h2>Hail warnings</h2>.*?name="idea" value="(\d+)"', t, re.S).group(1)
+owner.req("POST", "/admin/decide", {"idea": rid, "approve": "1", "seen": "Rude Name"})
+_, _, t = anon.req("GET", "/")
+check("approved idea shows the name before the reset", "Rude Name" in t)
+s, _, _ = rude.req("POST", "/admin/rename", {"idea": rid})
+check("only the owner can reset a name", s == 404)
+s, loc, _ = owner.req("POST", "/admin/rename", {"idea": rid, "csrf": "wrong"})
+check("reset needs the form token", s == 403)
+s, loc, _ = owner.req("POST", "/admin/rename", {"idea": rid})
+check("owner resets the name", loc == "/admin?n=name-reset")
+_, _, t = anon.req("GET", "/")
+check("the board no longer shows the old name, and shows a starter name", "Rude Name" not in t and re.search(r"Pond friend \d{4} · ", t) is not None)
+_, _, t = rude.req("GET", "/account")
+check("the person sees the starter name on their account", re.search(r'value="Pond friend \d{4}"', t) is not None)
+new = Person(); new.signin("new-after-reset"); s, loc, _ = new.req("POST", "/account/name", {"name": "Rude Name"})
+check("the old name is free again", loc == "/?n=name")
+_, _, t = owner.req("GET", "/admin")
+arts = {re.search(r"<h2>(.*?)</h2>", a).group(1): a for a in t.split('<article class="idea">')[1:]}
+check("no reset button on seed ideas or the owner's own ideas", all('action="/admin/rename"' not in arts[k] for k in arts if "Moon phases" in k or "Rain sounds" in k)
+      and 'action="/admin/rename"' in arts["Hail warnings"])
+
+# --- suggestion box and contact ---
+_, _, t = anon.req("GET", "/")
+check("suggestion box at the top, mail subject starts with Suggestion box",
+      '<p class="suggest"><!--email_off--><a href="mailto:hello@smartlama.app?subject=Suggestion%20box%3A%20' in t and t.index('class="suggest"') < t.index("<main"))
+check("contact email in the footer, wrapped for Cloudflare",
+      re.search(r'<footer class="foot">.*Contact: <!--email_off--><a href="mailto:hello@smartlama.app">hello@smartlama.app</a><!--/email_off-->.*</footer>', t, re.S) is not None)
+for page in ["/", "/rules", "/privacy", "/account"]:
+    _, _, pt = owner.req("GET", page)
+    check(f"every address on {page} is inside email_off", pt.count("hello@smartlama.app") > 0 and all(
+        part.count("<!--email_off-->") == part.count("<!--/email_off-->") + 1 for part in re.split(r"<!--/email_off-->", pt)[:-1])
+        and "hello@smartlama.app" not in re.sub(r"<!--email_off-->.*?<!--/email_off-->", "", pt, flags=re.S))
+
 s, _, _ = anon.req("GET", "/privacy")
 check("privacy page", s == 200)
 s, _, _ = anon.req("GET", "/nope")
