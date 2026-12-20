@@ -27,7 +27,7 @@ ${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ""}
 ${body}
 </main>
 <footer class="foot">
-  <a href="https://smartlama.app/">Smart Lama</a> · <a href="https://pond-weather.smartlama.app/">Open Pond Weather</a> · <a href="/privacy">Privacy</a>
+  <a href="https://smartlama.app/">Smart Lama</a> · <a href="https://pond-weather.smartlama.app/">Open Pond Weather</a> · <a href="/rules">Community rules</a> · <a href="/privacy">Privacy</a>
 </footer>
 </body>
 </html>`;
@@ -66,7 +66,7 @@ export function board({ ideas, user, mine, csrf, turnstileKey }) {
 <label>Your idea <textarea name="body" required minlength="10" maxlength="1000" rows="5"></textarea></label>
 <p class="hint">Up to 1000 characters.</p>
 ${turnstileKey ? `<div class="cf-turnstile" data-sitekey="${esc(turnstileKey)}"></div>` : ""}
-<p class="hint">By sending, you agree to the <a href="/privacy#ideas">board rules</a>. Smart Lama reads every idea before it shows here, with your name “${esc(user.name)}”. Please don't add personal details.</p>
+<p class="hint">By sending, you agree to the <a href="/rules">community rules</a>. Smart Lama reads every idea before it shows here, with your name “${esc(user.name)}”. Please don't add personal details.</p>
 <button class="primary">Send idea</button>
 </form></details>`
     : `<p class="intro-cta"><a class="button primary" href="/signin">Sign in to share and vote</a></p>`;
@@ -88,7 +88,7 @@ export function signin({ providers, link, csrf }) {
 <h1>${link ? "Add another sign-in" : "Sign in"}</h1>
 <p>${link ? "Connect another account, then you can sign in with either one. If that account already has votes here, they join yours (the newer vote counts)." : "Use an account you already have. No new password. The board never receives your email address."}</p>
 ${providers.length ? `<ul class="providers">${providers.map(p => `<li>${button(p)}</li>`).join("")}</ul>` : `<p>${link ? "All sign-ins are already connected." : "Sign-in isn't open yet. Please come back soon."}</p>`}
-<p class="hint">You must be at least 13, or older if your country says so. <a href="/privacy">Privacy and board rules</a>.</p>
+<p class="hint">By signing in, you agree to the <a href="/privacy">Privacy notice</a> and the <a href="/rules">Community rules</a>. You must be at least 13, or older if your country says so.</p>
 ${link ? '<p class="back"><a href="/account">Back to your account</a></p>' : ""}
 </section>`;
 }
@@ -119,7 +119,9 @@ ${unlinked.length ? `<p><a href="/signin">Add another sign-in</a> (${unlinked.ma
 export function admin({ pending, shown, hidden, csrf }) {
   // `seen` carries the name the owner sees; approval goes through only if it is still the person's name.
   const row = (i, shownName, actions) => `<article class="idea"><h2>${esc(i.title)}</h2><p class="meta">${esc(shownName || "No name")} · ${date(i.created_at)} · #${i.id}</p><p class="text">${esc(i.body)}</p>
-<form method="post" action="/admin/decide" class="row"><input type="hidden" name="csrf" value="${esc(csrf)}"><input type="hidden" name="idea" value="${i.id}"><input type="hidden" name="seen" value="${esc(i.user_id ? i.name : "")}">${actions}</form></article>`;
+<form method="post" action="/admin/decide" class="row"><input type="hidden" name="csrf" value="${esc(csrf)}"><input type="hidden" name="idea" value="${i.id}"><input type="hidden" name="seen" value="${esc(i.user_id ? i.name : "")}">${actions}</form>${close(i)}</article>`;
+  const close = i => i.user_id ? `<form method="post" action="/admin/close" class="row close"><input type="hidden" name="csrf" value="${esc(csrf)}"><input type="hidden" name="idea" value="${i.id}">
+<label class="check"><input type="checkbox" name="sure" value="yes" required> Close this person's account (they can't sign up again)</label><button class="danger">Close account</button></form>` : "";
   const approve = label => `<button name="to" value="approved" class="primary">${label}</button>`;
   return `<section class="intro"><h1>Ideas waiting (${pending.length})</h1><p>Approving shows the idea with the name above.</p></section>
 ${pending.map(i => row(i, i.name, approve("Approve") + `<button name="to" value="rejected" class="danger">Reject</button>`)).join("") || "<p>Nothing waiting.</p>"}
@@ -131,8 +133,8 @@ ${hidden.map(i => row(i, i.user_id ? i.name : i.author, approve("Show again"))).
 
 export function privacy() {
   return `<section class="panel prose">
-<h1>Privacy and board rules</h1>
-<p>The Pond Weather community board (community.smartlama.app) is run by Smart Lama. This page says what it keeps, why, and the rules for sharing ideas.</p>
+<h1>Privacy</h1>
+<p>The Pond Weather community board (community.smartlama.app) is run by Smart Lama. This page says what it keeps and why.</p>
 
 <h2 id="keeps">What the board keeps</h2>
 <ul>
@@ -154,8 +156,8 @@ export function privacy() {
 <h2 id="how-long">How long</h2>
 <p>Until you delete your account. Deleted data leaves the database at once, and the database's restore copies within 30 days. Cloudflare keeps short technical logs for a few days.</p>
 
-<h2 id="ideas">Sharing ideas: the board rules</h2>
-<p>Ideas show publicly with your display name once Smart Lama approves them, and they aren't confidential. Don't include personal details (yours or anyone else's), adverts, or anything you don't have the right to share. Smart Lama decides which ideas show, and may hide an idea or close an account that breaks these rules at any time. By sending an idea, you let Smart Lama show it here and use, change or build on it in Pond Weather or other Smart Lama apps, free and without having to credit you. You keep any rights you have in your own words. Smart Lama may already be working on similar ideas. To report an idea, write to the address below.</p>
+<h2 id="ideas">Sharing ideas</h2>
+<p>Ideas show publicly with your display name once Smart Lama approves them. What you may post, and how Smart Lama may use your ideas, is in the <a href="/rules">Community rules</a>. If we close an account for breaking the community rules, we keep its scrambled sign-in codes so it can't sign up again.</p>
 
 <h2 id="rights">Your choices and rights</h2>
 <p>On your account page you can change your name, add sign-ins, sign out, or delete your account. You can also ask for a copy of your data, a correction, removal of an idea of yours from the board, or object to its use, by writing to the address below. We may ask you to sign in to confirm it's you. You may also complain to your local data protection authority.</p>
@@ -174,6 +176,26 @@ export function privacy() {
 <h2 id="contact">Questions</h2>
 <p><!--email_off--><a href="mailto:hello@smartlama.app">hello@smartlama.app</a><!--/email_off--></p>
 <p class="hint">Last updated: 20 December 2026</p>
+</section>`;
+}
+
+export function rules() {
+  return `<section class="panel prose">
+<h1>Community rules</h1>
+<p><strong>Be cool, be kind.</strong> Everyone can read the board. Sign in to share ideas and vote.</p>
+<ol>
+<li><strong>Be kind.</strong> No insults, bullying, hate or threats.</li>
+<li><strong>Keep it clean.</strong> No swearing, adult content, or anything violent or illegal.</li>
+<li><strong>Stay on topic.</strong> Ideas for Pond Weather. No ads, spam or selling.</li>
+<li><strong>Keep it private.</strong> No personal details, yours or anyone else's.</li>
+<li><strong>Share only what's yours</strong> to share.</li>
+<li><strong>One person, one voice.</strong> Don't use extra accounts to vote more.</li>
+</ol>
+<h2 id="broken">If a rule is broken</h2>
+<p>Smart Lama reads every idea before it shows. We may remove posts that break these rules. For serious or repeated cases we close the account, and it can't sign up again. To report something: <!--email_off--><a href="mailto:hello@smartlama.app">hello@smartlama.app</a><!--/email_off--></p>
+<h2 id="ideas">Your ideas</h2>
+<p>Sharing an idea is a gift to Pond Weather. It isn't confidential, and Smart Lama may use it, change it or build it into Pond Weather or other Smart Lama apps, without payment or credit. We may already be working on something similar.</p>
+<p class="hint">Last updated: 20 December 2026 · <a href="/privacy">Privacy</a></p>
 </section>`;
 }
 

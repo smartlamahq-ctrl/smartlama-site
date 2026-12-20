@@ -43,6 +43,8 @@ Until 1 January 2027: from Claude's workspace through the Cloudflare API; after 
 - First deploy: create the D1 database `smartlama-community` and put its ID in `wrangler.jsonc`; run `schema.sql` then `seed.sql`; upload the Worker with `public/`; set `HASH_KEY` (generated in the workspace and sent straight to the API, never printed); attach `community.smartlama.app` as a Workers custom domain through the API.
 - An upload through the API removes every binding its metadata doesn't list: it must list the D1 and rate-limit bindings and the plain values, and keep the secrets with `keep_bindings: ["secret_text"]`. Losing `HASH_KEY` disconnects every sign-in for good.
 - The owner page: the owner signs in, sets a one-time display name and tells it in chat; the owner's sign-in hashes are read from D1 by that name and put in `ADMIN_SUBJECTS`; then the owner sets their real display name.
+- Every deploy: run `schema.sql` on the live database before uploading the Worker (it only adds missing tables), so new code never meets a missing table.
+- Closed accounts (`closed_signins`) are matched by the same `HASH_KEY` as sign-ins; changing it would let them sign up again. Undoing a closure is a manual delete from `closed_signins`, on the owner's request.
 - Order: the board goes live first; the front page, which links to it, deploys only after the board works (front-page rule).
 - `DEV_LOGIN` is never set on the live board (the test sign-in also refuses any `https` site and any address but `localhost`).
 

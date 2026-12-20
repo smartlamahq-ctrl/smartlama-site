@@ -53,3 +53,11 @@ CREATE TABLE IF NOT EXISTS votes (
   PRIMARY KEY (user_id, idea_id)
 );
 CREATE INDEX IF NOT EXISTS votes_idea ON votes(idea_id);
+
+-- Sign-ins of accounts closed for breaking the community rules: they can't sign up again. Only the scrambled codes.
+CREATE TABLE IF NOT EXISTS closed_signins (
+  provider TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  closed_at INTEGER NOT NULL,
+  PRIMARY KEY (provider, subject)
+);
