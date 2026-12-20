@@ -285,6 +285,22 @@ for fine in ["Ahmad Mina", "Vlad Mineev", "Brad Mints"]:
 s, loc, _ = owner.req("POST", "/account/name", {"name": "PondAdmin"})
 check("the owner can use an admin name", loc == "/?n=name")
 
+# --- one display name per person ---
+c = http.client.HTTPConnection(HOST, PORT, timeout=10)
+for i in range(3):
+    p = Person(); s, loc, _ = p.signin(f"newcomer-{i}")
+    check(f"newcomer {i} gets an account even after merges and deletions", loc == "/account?welcome=1" and p.cookie)
+una = Person(); una.signin("una"); s, loc, _ = una.req("POST", "/account/name", {"name": "Dana K"})
+check("a free name can be taken", loc == "/?n=name")
+for same in ["dana k", "Dana_K", "D.ana-K", "Dána K", "Dаna K"]:
+    other = Person(); other.signin("other-" + str(abs(hash(same)))); s, _, _ = other.req("POST", "/account/name", {"name": same})
+    check(f"{same!r} counts as the same name and is refused", s == 409)
+s, loc, _ = una.req("POST", "/account/name", {"name": "dana k"})
+check("the holder can change the spelling of their own name", loc == "/?n=name")
+una.req("POST", "/account/name", {"name": "Una"})
+free = Person(); free.signin("free"); s, loc, _ = free.req("POST", "/account/name", {"name": "Dana K"})
+check("a name freed by a rename can be taken", loc == "/?n=name")
+
 s, _, _ = anon.req("GET", "/privacy")
 check("privacy page", s == 200)
 s, _, _ = anon.req("GET", "/nope")

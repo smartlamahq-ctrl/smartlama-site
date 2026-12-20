@@ -75,3 +75,10 @@ CREATE TABLE IF NOT EXISTS closed_emails (
   code TEXT PRIMARY KEY,
   closed_at INTEGER NOT NULL
 );
+
+-- One display name per person (owner, 20 December 2026): the folded form of each name (lower case, look-alike letters
+-- and accents folded, spaces, dots, dashes and underscores removed).
+CREATE TABLE IF NOT EXISTS names (
+  key TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE
+);
