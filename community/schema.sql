@@ -62,3 +62,16 @@ CREATE TABLE IF NOT EXISTS closed_signins (
   closed_at INTEGER NOT NULL,
   PRIMARY KEY (provider, subject)
 );
+
+-- The same verified email opens the same account (owner, 20 December 2026). Only a keyed hash of the lower-cased
+-- address is kept: HMAC-SHA256(HASH_KEY, "email:" + address), hex. Never the address.
+CREATE TABLE IF NOT EXISTS emails (
+  code TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS emails_user ON emails(user_id);
+CREATE TABLE IF NOT EXISTS closed_emails (
+  code TEXT PRIMARY KEY,
+  closed_at INTEGER NOT NULL
+);

@@ -1,6 +1,6 @@
 // Pond Weather community board (SL-006): one thread of ideas, sign-in with Google, Microsoft, Discord or Facebook,
 // votes good / neutral / bad, ideas shown only after the owner approves them.
-import { PROVIDERS, enabledProviders, randomToken, authorizeUrl, accountId } from "./providers.js";
+import { PROVIDERS, enabledProviders, randomToken, authorizeUrl, accountId, normalEmail } from "./providers.js";
 import * as V from "./views.js";
 
 const DAY = 86400000, SESSION_DAYS = 30, STATE_MINUTES = 10;
@@ -102,6 +102,7 @@ const deleteAccount = (env, id) => [
   env.DB.prepare("DELETE FROM ideas WHERE user_id = ?").bind(id),
   env.DB.prepare("DELETE FROM votes WHERE user_id = ?").bind(id),
   env.DB.prepare("DELETE FROM identities WHERE user_id = ?").bind(id),
+  env.DB.prepare("DELETE FROM emails WHERE user_id = ?").bind(id),
   env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id),
   env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id),
 ];
@@ -111,6 +112,7 @@ async function mergeUsers(env, from, into) {
   if (from === into) return;
   await env.DB.batch([
     env.DB.prepare("UPDATE identities SET user_id = ? WHERE user_id = ?").bind(into, from),
+    env.DB.prepare("UPDATE emails SET user_id = ? WHERE user_id = ?").bind(into, from),
     // Where both voted on the same idea, the newer vote wins.
     env.DB.prepare(`INSERT INTO votes (user_id, idea_id, value, updated_at) SELECT ?, idea_id, value, updated_at FROM votes WHERE user_id = ?
       ON CONFLICT (user_id, idea_id) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at WHERE excluded.updated_at > votes.updated_at`).bind(into, from),
@@ -138,6 +140,7 @@ const NOTICES = {
   "busy-waiting": "You already have 3 ideas waiting to be read. Please wait until Smart Lama has read them.",
   "busy-day": "You have sent 5 ideas today. Please try again tomorrow.",
   deleted: "Your account is deleted.",
+  joined: "You're signed in to your existing account: this sign-in has the same verified email, so it now opens it.",
   linked: "That sign-in is now part of your account. If it had its own board account, its votes and ideas are now in this one.",
   "signed-out": "You are signed out.",
   failed: "Sign-in didn't work. Please try again.",
@@ -194,11 +197,12 @@ async function handle(req, env) {
   const back = path.match(/^\/auth\/(google|microsoft|discord|facebook|dev)\/callback$/);
   if (back && method === "GET") {
     const name = back[1], clearState = cookie(STATE_COOKIE, "", 0);
-    let id, linkUser = null;
+    let id, email = null, linkUser = null;
     try {
       if (name === "dev") {
         if (!devLogin(env, url)) return notFound(user);
         id = String(url.searchParams.get("as") || "tester");
+        email = normalEmail(url.searchParams.get("email"));
         linkUser = url.searchParams.get("link") === "1" && user ? user.id : null;
       } else {
         if (url.searchParams.get("error")) return redirect("/?n=failed", [clearState]);
@@ -206,26 +210,57 @@ async function handle(req, env) {
         if (!state || readCookie(req, STATE_COOKIE) !== state) return redirect("/?n=failed", [clearState]);
         const row = await env.DB.prepare("DELETE FROM oauth_states WHERE state = ? RETURNING provider, verifier, link_user, expires_at").bind(state).first();
         if (!row || row.provider !== name || row.expires_at < now()) return redirect("/?n=failed", [clearState]);
-        id = await accountId(name, env, url.searchParams.get("code") || "", row.verifier);
+        ({ id, email } = await accountId(name, env, url.searchParams.get("code") || "", row.verifier));
         linkUser = row.link_user;
         // Linking only into the account that is still signed in here.
         if (linkUser && (!user || user.id !== linkUser)) linkUser = null;
       }
     } catch (e) {
-      console.log("sign-in failed", name, String(e?.message || e));
+      // A malformed provider reply can quote its own text in a parse error, so only our own messages are logged.
+      console.log("sign-in failed", name, e instanceof SyntaxError ? "malformed reply" : String(e?.message || e));
       return redirect("/?n=failed", [clearState]);
     }
     const subject = await hmac(env, name + ":" + id);
-    if (await env.DB.prepare("SELECT 1 FROM closed_signins WHERE provider = ? AND subject = ?").bind(name, subject).first())
+    // Only this keyed code of a verified address is kept; the address itself goes no further than this line.
+    const code = email ? await hmac(env, "email:" + email) : null;
+    email = null;
+    if (await env.DB.prepare("SELECT 1 FROM closed_signins WHERE provider = ? AND subject = ?").bind(name, subject).first()
+      || (code && await env.DB.prepare("SELECT 1 FROM closed_emails WHERE code = ?").bind(code).first()))
       return redirect("/?n=closed", [clearState]);
     const findOwner = () => env.DB.prepare("SELECT user_id FROM identities WHERE provider = ? AND subject = ?").bind(name, subject).first();
+    const emailOwner = async () => code ? (await env.DB.prepare("SELECT user_id FROM emails WHERE code = ?").bind(code).first())?.user_id ?? null : null;
+    // Records the email code for an account; an older account with the same code takes this one in, or this one takes in a
+    // newer one, so one verified email always ends up with one account. Returns the account that remains.
+    let merged = false;
+    const claim = async userId => {
+      if (!code) return userId;
+      // Insert first, then read: of two sign-ins at the same moment, both see the one account that holds the code.
+      await env.DB.prepare("INSERT OR IGNORE INTO emails (code, user_id, created_at) VALUES (?, ?, ?)").bind(code, userId, now()).run();
+      const other = await emailOwner();
+      if (other && other !== userId) {
+        const [keep, drop] = other < userId ? [other, userId] : [userId, other];
+        await mergeUsers(env, drop, keep);
+        merged = true;
+        userId = keep;
+      }
+      return userId;
+    };
     let found = await findOwner();
     if (linkUser) {
       if (found) await mergeUsers(env, found.user_id, linkUser);
       else await env.DB.prepare("INSERT INTO identities (provider, subject, user_id, created_at) VALUES (?, ?, ?, ?)").bind(name, subject, linkUser, now()).run();
-      return redirect("/account?n=linked", [clearState]);
+      const kept = await claim(linkUser);
+      return redirect("/account?n=linked", [clearState, ...(kept !== linkUser ? [await startSession(env, req, kept)] : [])]);
     }
     if (!found) {
+      const same = await emailOwner();
+      if (same) {
+        // A new sign-in with the verified email of an existing account opens that account.
+        try { await env.DB.prepare("INSERT INTO identities (provider, subject, user_id, created_at) VALUES (?, ?, ?, ?)").bind(name, subject, same, now()).run(); } catch (e) { /* the other callback added it */ }
+        found = await findOwner();
+        if (!found) return redirect("/?n=failed", [clearState]);
+        return redirect("/?n=joined", [clearState, await startSession(env, req, await claim(found.user_id))]);
+      }
       try {
         // One transaction: the new person and their sign-in, or neither (two callbacks at once can't make two accounts).
         await env.DB.batch([
@@ -235,9 +270,12 @@ async function handle(req, env) {
       } catch (e) { /* the other callback made it */ }
       found = await findOwner();
       if (!found) return redirect("/?n=failed", [clearState]);
+      const kept = await claim(found.user_id);
+      if (merged) return redirect("/?n=joined", [clearState, await startSession(env, req, kept)]);
       return redirect("/account?welcome=1", [clearState, await startSession(env, req, found.user_id)]);
     }
-    return redirect("/", [clearState, await startSession(env, req, found.user_id)]);
+    const kept = await claim(found.user_id);
+    return redirect(merged ? "/?n=joined" : "/", [clearState, await startSession(env, req, kept)]);
   }
 
   // Everything below needs a signed-in person.
@@ -267,8 +305,22 @@ async function handle(req, env) {
     // Reserved as the whole name or a whole word, after folding look-alike letters.
     const fold = t => t.normalize("NFKC").toLowerCase().replace(/[аα]/g, "a").replace(/[еε]/g, "e").replace(/[оο]/g, "o").replace(/[рρ]/g, "p").replace(/[сς]/g, "c").replace(/[і]/g, "i").replace(/[мμ]/g, "m").replace(/[тτ]/g, "t").replace(/[ѕ]/g, "s");
     const words = fold(name).split(/[^\p{L}\p{N}]+/u).filter(Boolean), joined = words.join("");
-    if (!NAME_RE.test(name) || RESERVED.some(r => joined === r || words.includes(r) || joined.startsWith(r) && r === "smartlama"))
-      return html(V.page({ title: "Name", user, body: V.message("Please choose another name", "2 to 24 letters, numbers, spaces, dots, dashes or underscores, and not the name of the site.") }), 400);
+    // "admin" in the name, in any spelling, is only for the owner's accounts (owner, 20 December 2026, 20:41): accents,
+    // look-alike letters, digits for letters, "rn" for "m", spelled out with spaces or dots, or written in Russian,
+    // Ukrainian, Hebrew or Arabic. Each word is checked on its own (so "Ahmad Mina" is fine), runs of 1-2 letter pieces
+    // together (so "a d m i n" isn't). A word that contains it, like "badminton", is refused too.
+    const ADMIN_WORDS = ["админ", "адмін", "אדמין", "אדמן", "ادمن", "أدمن", "إدمن", "ادمين", "أدمين", "مدير"];
+    const squash = t => t.normalize("NFD").replace(/\p{M}/gu, "").replace(/[ɑα@4]/g, "a").replace(/[ıιl|!1]/g, "i").replace(/[ԁ]/g, "d")
+      .replace(/[ηп]/g, "n").replace(/0/g, "o").replace(/3/g, "e").replace(/5/g, "s").replace(/7/g, "t").replace(/rn/g, "m").replace(/[^a-z]/g, "");
+    const pieces = fold(name).split(/[\s._-]+/).filter(Boolean).map(squash);
+    const runs = []; let run = "";
+    for (const p of pieces) { if (p.length <= 2) run += p; else { if (run) runs.push(run); run = ""; } }
+    if (run) runs.push(run);
+    const plain = name.normalize("NFKC").toLowerCase().replace(/[\s._-]+/g, "");
+    const adminLike = [...pieces, ...runs].some(p => p.includes("admin")) || ADMIN_WORDS.some(w => plain.includes(w));
+    if (!NAME_RE.test(name) || (adminLike && !user.admin)
+      || RESERVED.some(r => !(r === "admin" && user.admin) && (joined === r || words.includes(r) || joined.startsWith(r) && r === "smartlama")))
+      return html(V.page({ title: "Name", user, body: V.message("Please choose another name", "2 to 24 letters, numbers, spaces, dots, dashes or underscores. Not the name of the site, and not \u201cadmin\u201d in any spelling.") }), 400);
     await env.DB.prepare("UPDATE users SET name = ? WHERE id = ?").bind(name, user.id).run();
     return redirect("/?n=name");
   }
@@ -353,6 +405,7 @@ async function handle(req, env) {
     if (!row?.user_id || row.user_id === user.id) return redirect("/admin");
     const done = await env.DB.batch([
       env.DB.prepare("INSERT OR IGNORE INTO closed_signins (provider, subject, closed_at) SELECT provider, subject, ? FROM identities WHERE user_id = ?").bind(now(), row.user_id),
+      env.DB.prepare("INSERT OR IGNORE INTO closed_emails (code, closed_at) SELECT code, ? FROM emails WHERE user_id = ?").bind(now(), row.user_id),
       ...deleteAccount(env, row.user_id),
     ]);
     return redirect(done.at(-1).meta.changes ? "/admin?n=account-closed" : "/admin?n=changed");
