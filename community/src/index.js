@@ -9,6 +9,12 @@ const VOTE = { good: 1, neutral: 0, bad: -1 };
 const NAME_RE = /^[\p{L}\p{M}\p{N} ._-]{2,24}$/u;
 const RESERVED = ["smartlama", "admin", "pondweather", "moderator", "owner"];
 const MAX_WAITING = 3, MAX_PER_DAY = 5;
+// Look-alike letters (Cyrillic, Greek) folded to Latin, for reserved words and for telling names apart.
+const fold = t => t.normalize("NFKC").toLowerCase().replace(/[аα]/g, "a").replace(/[еε]/g, "e").replace(/[оο]/g, "o").replace(/[рρ]/g, "p").replace(/[сς]/g, "c").replace(/[іι]/g, "i").replace(/[мμ]/g, "m").replace(/[тτ]/g, "t").replace(/[ѕ]/g, "s")
+  .replace(/[кκ]/g, "k").replace(/[хχ]/g, "x").replace(/[уυ]/g, "y").replace(/[ν]/g, "v").replace(/[ј]/g, "j").replace(/[һ]/g, "h").replace(/[ԁ]/g, "d").replace(/[ӏ]/g, "l");
+// One display name per person (owner, 20 December 2026, 20:53): "Dana", "dana", "D.ana" and "Dána" are the same name.
+// Only Latin, Greek and Cyrillic accents are dropped: in scripts like Hindi or Japanese the marks are part of the letters.
+const nameKey = t => fold(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").replace(/[\s._-]+/g, "");
 
 const SECURITY = {
   "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'self'; script-src https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; media-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
@@ -103,6 +109,7 @@ const deleteAccount = (env, id) => [
   env.DB.prepare("DELETE FROM votes WHERE user_id = ?").bind(id),
   env.DB.prepare("DELETE FROM identities WHERE user_id = ?").bind(id),
   env.DB.prepare("DELETE FROM emails WHERE user_id = ?").bind(id),
+  env.DB.prepare("DELETE FROM names WHERE user_id = ?").bind(id),
   env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id),
   env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id),
 ];
@@ -119,6 +126,7 @@ async function mergeUsers(env, from, into) {
     env.DB.prepare("DELETE FROM votes WHERE user_id = ?").bind(from),
     env.DB.prepare("UPDATE ideas SET user_id = ? WHERE user_id = ?").bind(into, from),
     env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(from),
+    env.DB.prepare("DELETE FROM names WHERE user_id = ?").bind(from),
     env.DB.prepare("DELETE FROM users WHERE id = ?").bind(from),
   ]);
 }
@@ -261,13 +269,22 @@ async function handle(req, env) {
         if (!found) return redirect("/?n=failed", [clearState]);
         return redirect("/?n=joined", [clearState, await startSession(env, req, await claim(found.user_id))]);
       }
-      try {
-        // One transaction: the new person and their sign-in, or neither (two callbacks at once can't make two accounts).
-        await env.DB.batch([
-          env.DB.prepare("INSERT INTO users (name, created_at) VALUES (?, ?)").bind("Pond friend " + (1000 + Math.floor(Math.random() * 9000)), now()),
-          env.DB.prepare("INSERT INTO identities (provider, subject, user_id, created_at) VALUES (?, ?, last_insert_rowid(), ?)").bind(name, subject, now()),
-        ]);
-      } catch (e) { /* the other callback made it */ }
+      // One transaction: the new person, their sign-in and their name, or none of it (two callbacks at once can't make two
+      // accounts). A random starter name that is already taken is tried again with another number.
+      for (let i = 0; i < 6 && !(await findOwner()); i++) {
+        const starter = "Pond friend " + (1000 + Math.floor(Math.random() * 9000));
+        try {
+          await env.DB.batch([
+            env.DB.prepare("INSERT INTO users (name, created_at) VALUES (?, ?)").bind(starter, now()),
+            // last_insert_rowid() is the new user's id only right after the users row; the sign-in then finds it by name.
+            env.DB.prepare("INSERT INTO names (key, user_id) VALUES (?, last_insert_rowid())").bind(nameKey(starter)),
+            env.DB.prepare("INSERT INTO identities (provider, subject, user_id, created_at) VALUES (?, ?, (SELECT user_id FROM names WHERE key = ?), ?)").bind(name, subject, nameKey(starter), now()),
+          ]);
+        } catch (e) {
+          // The other callback made it, or the starter name was taken; anything else is a real error.
+          if (!/UNIQUE constraint failed/i.test(String(e?.message || e))) throw e;
+        }
+      }
       found = await findOwner();
       if (!found) return redirect("/?n=failed", [clearState]);
       const kept = await claim(found.user_id);
@@ -303,7 +320,6 @@ async function handle(req, env) {
   if (path === "/account/name" && method === "POST") {
     const name = clean((await req.formData()).get("name"), 40).replace(/\s+/g, " ");
     // Reserved as the whole name or a whole word, after folding look-alike letters.
-    const fold = t => t.normalize("NFKC").toLowerCase().replace(/[аα]/g, "a").replace(/[еε]/g, "e").replace(/[оο]/g, "o").replace(/[рρ]/g, "p").replace(/[сς]/g, "c").replace(/[і]/g, "i").replace(/[мμ]/g, "m").replace(/[тτ]/g, "t").replace(/[ѕ]/g, "s");
     const words = fold(name).split(/[^\p{L}\p{N}]+/u).filter(Boolean), joined = words.join("");
     // "admin" in the name, in any spelling, is only for the owner's accounts (owner, 20 December 2026, 20:41): accents,
     // look-alike letters, digits for letters, "rn" for "m", spelled out with spaces or dots, or written in Russian,
@@ -318,10 +334,20 @@ async function handle(req, env) {
     if (run) runs.push(run);
     const plain = name.normalize("NFKC").toLowerCase().replace(/[\s._-]+/g, "");
     const adminLike = [...pieces, ...runs].some(p => p.includes("admin")) || ADMIN_WORDS.some(w => plain.includes(w));
-    if (!NAME_RE.test(name) || (adminLike && !user.admin)
+    if (!NAME_RE.test(name) || nameKey(name).length < 2 || (adminLike && !user.admin)
       || RESERVED.some(r => !(r === "admin" && user.admin) && (joined === r || words.includes(r) || joined.startsWith(r) && r === "smartlama")))
       return html(V.page({ title: "Name", user, body: V.message("Please choose another name", "2 to 24 letters, numbers, spaces, dots, dashes or underscores. Not the name of the site, and not \u201cadmin\u201d in any spelling.") }), 400);
-    await env.DB.prepare("UPDATE users SET name = ? WHERE id = ?").bind(name, user.id).run();
+    try {
+      // Freed and taken in one transaction; a name someone else holds makes the whole change fail.
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM names WHERE user_id = ?").bind(user.id),
+        env.DB.prepare("INSERT INTO names (key, user_id) VALUES (?, ?)").bind(nameKey(name), user.id),
+        env.DB.prepare("UPDATE users SET name = ? WHERE id = ?").bind(name, user.id),
+      ]);
+    } catch (e) {
+      if (!/UNIQUE constraint failed/i.test(String(e?.message || e))) throw e;
+      return html(V.page({ title: "Name", user, body: V.message("That name is taken", "Someone on the board already uses this name or one written almost the same way. Please choose another.") + '<p><a href="/account">Choose another name</a></p>' }), 409);
+    }
     return redirect("/?n=name");
   }
 
