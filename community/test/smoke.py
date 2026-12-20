@@ -254,9 +254,9 @@ nomail = Person(); s, loc, _ = nomail.signin("ann-facebook")
 check("a sign-in without a verified email makes its own account", loc == "/account?welcome=1")
 kim1 = Person(); kim1.signin("kim-one"); kim1.req("POST", "/account/name", {"name": "Kim"})
 kim2 = Person(); kim2.signin("kim-two"); kim2.req("POST", "/account/name", {"name": "Kim Two"})
-kim2.signin("kim-two", email="kim@example.com")
-s, loc, _ = kim1.signin("kim-one", email="kim@example.com")
-check("two old accounts with the same email join, into the older", loc == "/?n=joined")
+kim2.signin("kim-two", email="k.im+board@gmail.com")
+s, loc, _ = kim1.signin("kim-one", email="kim@googlemail.com")
+check("two old accounts with the same email (Gmail spellings) join, into the older", loc == "/?n=joined")
 again = Person(); s, loc, _ = again.signin("kim-two")
 _, _, t = again.req("GET", "/account")
 check("the newer account's sign-in now opens the older account", loc == "/" and 'value="Kim"' in t)
@@ -276,9 +276,12 @@ back = Person(); s, loc, _ = back.signin("mo-discord", email="MO@example.com")
 check("a closed account's email can't sign up again with another service", loc == "/?n=closed" and back.cookie is None)
 
 # --- "admin" in a name only for the owner's accounts ---
-for bad in ["Pond Admin", "PondAdmin", "ADMIN", "Adm1n", "4dmin", "a.d.m.i.n", "Ádmín", "аdmin", "SuperAdministrator"]:
+for bad in ["Pond Admin", "PondAdmin", "ADMIN", "Adm1n", "4dmin", "a.d.m.i.n", "a d m i n", "ad min", "Ádmín", "аdmin", "SuperAdministrator", "admln", "adrnin", "Админ", "אדמין", "ادمن"]:
     s, _, _ = gina.req("POST", "/account/name", {"name": bad})
     check(f"other people can't be called {bad!r}", s == 400)
+for fine in ["Ahmad Mina", "Vlad Mineev", "Brad Mints"]:
+    s, loc, _ = gina.req("POST", "/account/name", {"name": fine})
+    check(f"{fine!r} is still allowed", loc == "/?n=name")
 s, loc, _ = owner.req("POST", "/account/name", {"name": "PondAdmin"})
 check("the owner can use an admin name", loc == "/?n=name")
 

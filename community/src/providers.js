@@ -21,7 +21,10 @@ export const PROVIDERS = {
       if (p.aud !== env.GOOGLE_CLIENT_ID) throw new Error("Google: wrong audience");
       if (!(p.exp * 1000 > Date.now())) throw new Error("Google: expired token");
       if (!["https://accounts.google.com", "accounts.google.com"].includes(p.iss)) throw new Error("Google: wrong issuer");
-      return { id: String(p.sub), email: p.email_verified === true ? p.email : null };
+      // Google vouches for an address only for Gmail accounts or Google Workspace domains (hd); other addresses on a
+      // Google account are not used.
+      const gmail = /@(gmail|googlemail)\.com$/i.test(String(p.email || ""));
+      return { id: String(p.sub), email: p.email_verified === true && (gmail || p.hd) ? p.email : null };
     },
   },
   microsoft: {
@@ -82,9 +85,13 @@ const at = (v, env) => (typeof v === "function" ? v(env) : v);
 export const enabledProviders = env => Object.keys(PROVIDERS).filter(n => idOf(n, env) && secretOf(n, env) && (n !== "facebook" || /^v\d+\.\d+$/.test(env.FACEBOOK_API_VERSION || "")));
 
 // One spelling per address: trimmed and lower-cased; anything that doesn't look like an address is dropped.
+// Gmail ignores dots and anything after "+" in the name part, so those spellings are one inbox and one code.
 export const normalEmail = e => {
-  const v = typeof e === "string" ? e.trim().toLowerCase() : "";
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 254 ? v : null;
+  let v = typeof e === "string" ? e.trim().toLowerCase() : "";
+  if (!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 254)) return null;
+  const [local, domain] = [v.slice(0, v.lastIndexOf("@")), v.slice(v.lastIndexOf("@") + 1)];
+  if (domain === "gmail.com" || domain === "googlemail.com") v = local.split("+")[0].replace(/\./g, "") + "@gmail.com";
+  return v;
 };
 
 export function randomToken(bytes = 32) { return b64url(crypto.getRandomValues(new Uint8Array(bytes))); }

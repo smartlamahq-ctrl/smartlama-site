@@ -216,7 +216,8 @@ async function handle(req, env) {
         if (linkUser && (!user || user.id !== linkUser)) linkUser = null;
       }
     } catch (e) {
-      console.log("sign-in failed", name, String(e?.message || e));
+      // A malformed provider reply can quote its own text in a parse error, so only our own messages are logged.
+      console.log("sign-in failed", name, e instanceof SyntaxError ? "malformed reply" : String(e?.message || e));
       return redirect("/?n=failed", [clearState]);
     }
     const subject = await hmac(env, name + ":" + id);
@@ -233,6 +234,8 @@ async function handle(req, env) {
     let merged = false;
     const claim = async userId => {
       if (!code) return userId;
+      // Insert first, then read: of two sign-ins at the same moment, both see the one account that holds the code.
+      await env.DB.prepare("INSERT OR IGNORE INTO emails (code, user_id, created_at) VALUES (?, ?, ?)").bind(code, userId, now()).run();
       const other = await emailOwner();
       if (other && other !== userId) {
         const [keep, drop] = other < userId ? [other, userId] : [userId, other];
@@ -240,7 +243,6 @@ async function handle(req, env) {
         merged = true;
         userId = keep;
       }
-      await env.DB.prepare("INSERT OR IGNORE INTO emails (code, user_id, created_at) VALUES (?, ?, ?)").bind(code, userId, now()).run();
       return userId;
     };
     let found = await findOwner();
@@ -303,10 +305,19 @@ async function handle(req, env) {
     // Reserved as the whole name or a whole word, after folding look-alike letters.
     const fold = t => t.normalize("NFKC").toLowerCase().replace(/[аα]/g, "a").replace(/[еε]/g, "e").replace(/[оο]/g, "o").replace(/[рρ]/g, "p").replace(/[сς]/g, "c").replace(/[і]/g, "i").replace(/[мμ]/g, "m").replace(/[тτ]/g, "t").replace(/[ѕ]/g, "s");
     const words = fold(name).split(/[^\p{L}\p{N}]+/u).filter(Boolean), joined = words.join("");
-    // "admin" anywhere in the name, in any spelling (accents, look-alike letters, digits for letters, spaces or dots in
-    // between), is only for the owner's accounts (owner, 20 December 2026, 20:41). It also catches words like "badminton".
-    const squashed = fold(name).normalize("NFD").replace(/\p{M}/gu, "").replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t").replace(/[^a-z]/g, "");
-    const adminLike = squashed.includes("admin");
+    // "admin" in the name, in any spelling, is only for the owner's accounts (owner, 20 December 2026, 20:41): accents,
+    // look-alike letters, digits for letters, "rn" for "m", spelled out with spaces or dots, or written in Russian,
+    // Ukrainian, Hebrew or Arabic. Each word is checked on its own (so "Ahmad Mina" is fine), runs of 1-2 letter pieces
+    // together (so "a d m i n" isn't). A word that contains it, like "badminton", is refused too.
+    const ADMIN_WORDS = ["админ", "адмін", "אדמין", "אדמן", "ادمن", "أدمن", "إدمن", "ادمين", "أدمين", "مدير"];
+    const squash = t => t.normalize("NFD").replace(/\p{M}/gu, "").replace(/[ɑα@4]/g, "a").replace(/[ıιl|!1]/g, "i").replace(/[ԁ]/g, "d")
+      .replace(/[ηп]/g, "n").replace(/0/g, "o").replace(/3/g, "e").replace(/5/g, "s").replace(/7/g, "t").replace(/rn/g, "m").replace(/[^a-z]/g, "");
+    const pieces = fold(name).split(/[\s._-]+/).filter(Boolean).map(squash);
+    const runs = []; let run = "";
+    for (const p of pieces) { if (p.length <= 2) run += p; else { if (run) runs.push(run); run = ""; } }
+    if (run) runs.push(run);
+    const plain = name.normalize("NFKC").toLowerCase().replace(/[\s._-]+/g, "");
+    const adminLike = [...pieces, ...runs].some(p => p.includes("admin")) || ADMIN_WORDS.some(w => plain.includes(w));
     if (!NAME_RE.test(name) || (adminLike && !user.admin)
       || RESERVED.some(r => !(r === "admin" && user.admin) && (joined === r || words.includes(r) || joined.startsWith(r) && r === "smartlama")))
       return html(V.page({ title: "Name", user, body: V.message("Please choose another name", "2 to 24 letters, numbers, spaces, dots, dashes or underscores. Not the name of the site, and not \u201cadmin\u201d in any spelling.") }), 400);
