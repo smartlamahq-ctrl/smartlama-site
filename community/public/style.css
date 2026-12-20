@@ -64,3 +64,5 @@ details.share .new { border: 0; padding: 0; margin: 0; }
 .wide { width: 100%; justify-content: center; }
 form.close { margin-top: .5rem; padding-top: .75rem; border-top: 1px solid var(--line); align-items: center; }
 form.close label { margin: 0; font-size: .9rem; }
+.mine { padding-left: 1.2rem; }
+.mine li { margin: .5rem 0; }
