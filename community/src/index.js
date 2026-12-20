@@ -11,7 +11,7 @@ const RESERVED = ["smartlama", "admin", "pondweather", "moderator", "owner"];
 const MAX_WAITING = 3, MAX_PER_DAY = 5;
 
 const SECURITY = {
-  "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'self'; script-src https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'self'; script-src https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; media-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "same-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
@@ -249,7 +249,17 @@ async function handle(req, env) {
     const linked = (await env.DB.prepare("SELECT provider FROM identities WHERE user_id = ? ORDER BY created_at").bind(user.id).all()).results.map(r => r.provider);
     const unlinked = enabledProviders(env).filter(p => !linked.includes(p)).map(p => PROVIDERS[p].label);
     const ideas = (await env.DB.prepare("SELECT title, status, reason FROM ideas WHERE user_id = ? ORDER BY created_at DESC LIMIT 50").bind(user.id).all()).results;
-    return html(V.page({ title: "Your account", user, notice, body: V.account({ ideas, user, linked: linked.map(p => PROVIDERS[p]?.label || (p === "dev" ? "Test account" : p)), unlinked, csrf: user.csrf, welcome: url.searchParams.get("welcome") === "1" }) }));
+    // Only the owner gets the dashboard, and only counts.
+    const week = now() - 7 * DAY;
+    const dash = user.admin ? await env.DB.prepare(`SELECT
+      (SELECT COUNT(*) FROM ideas WHERE status = 'pending') AS pending,
+      (SELECT COUNT(*) FROM ideas WHERE status = 'approved') AS shown,
+      (SELECT COUNT(*) FROM ideas WHERE status = 'rejected') AS hidden,
+      (SELECT COUNT(*) FROM users) AS people,
+      (SELECT COUNT(*) FROM users WHERE created_at > ?1) AS peopleWeek,
+      (SELECT COUNT(*) FROM votes) AS votes,
+      (SELECT COUNT(*) FROM votes WHERE updated_at > ?1) AS votesWeek`).bind(week).first() : null;
+    return html(V.page({ title: "Your account", user, notice, body: V.account({ ideas, dash, user, linked: linked.map(p => PROVIDERS[p]?.label || (p === "dev" ? "Test account" : p)), unlinked, csrf: user.csrf, welcome: url.searchParams.get("welcome") === "1" }) }));
   }
 
   if (path === "/account/name" && method === "POST") {
@@ -351,8 +361,27 @@ async function handle(req, env) {
   return notFound(user);
 }
 
+// Clips are served in parts (HTTP Range), which Safari on iPhone needs to play a video. The static asset server
+// answers a Range request with the whole file, so requests for /images/*.mp4 come here first (wrangler.jsonc).
+async function clip(req, env) {
+  const url = new URL(req.url);
+  if (req.method !== "GET" && req.method !== "HEAD") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+  const file = await env.ASSETS.fetch(new Request(url.origin + url.pathname));
+  if (!file.ok) return file;
+  const all = new Uint8Array(await file.arrayBuffer()), size = all.length;
+  const headers = { "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" };
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("Range") || "");
+  if (!m || (m[1] === "" && m[2] === "")) return new Response(req.method === "HEAD" ? null : all, { headers: { ...headers, "Content-Length": String(size) } });
+  let start, end;
+  if (m[1] === "") { start = Math.max(0, size - Number(m[2])); end = size - 1; }
+  else { start = Number(m[1]); end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1); }
+  if (start >= size || start > end) return new Response(null, { status: 416, headers: { ...headers, "Content-Range": `bytes */${size}` } });
+  return new Response(req.method === "HEAD" ? null : all.slice(start, end + 1), { status: 206, headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": String(end - start + 1) } });
+}
+
 export default {
   async fetch(req, env) {
+    if (/^\/images\/[\w.-]+\.mp4$/.test(new URL(req.url).pathname)) return clip(req, env);
     if (!env.HASH_KEY || env.HASH_KEY.length < 32) return new Response("The board is not set up yet.", { status: 503, headers: SECURITY });
     try {
       return await handle(req, env);

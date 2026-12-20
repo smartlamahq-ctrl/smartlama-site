@@ -217,6 +217,27 @@ gina = Person(); gina.signin("gina")
 s, loc, _ = gina.signin("frank", link=True)
 check("a closed sign-in can't be linked into another account", loc == "/?n=closed")
 
+# --- owner's dashboard on the account page; the 2.5D idea with its clip ---
+_, _, t = owner.req("GET", "/account")
+check("the owner's account page has the dashboard", "Admin dashboard" in t and 'href="/admin">Review ideas' in t and "<dt>Ideas waiting</dt>" in t and "new this week" in t)
+_, _, t = gina.req("GET", "/account")
+check("other people's account pages have no dashboard", "Admin dashboard" not in t and "/admin" not in t)
+_, _, t = owner.req("GET", "/account?welcome=1")
+check("no dashboard on the welcome page", "Admin dashboard" not in t)
+_, _, t = anon.req("GET", "/")
+check("the 2.5D idea shows the side-by-side and a clip that waits for play",
+      "A 2.5D frog for sunny days" in t and 'src="/images/pw084-today-vs-concept.webp"' in t
+      and '<video controls muted playsinline loop preload="none" poster="/images/pw084-cycle-poster.webp"' in t and "autoplay" not in t)
+c = http.client.HTTPConnection(HOST, PORT, timeout=10); c.request("GET", "/images/pw084-reaction-cycle.mp4", headers={"Range": "bytes=0-99"}); r = c.getresponse(); r.read()
+check("the clip is served in parts (iPhone needs this)", r.status == 206 and r.getheader("Content-Type", "").startswith("video/mp4") and r.getheader("Content-Range", "").startswith("bytes 0-99/"))
+c = http.client.HTTPConnection(HOST, PORT, timeout=10); c.request("GET", "/images/pw084-reaction-cycle.mp4"); r = c.getresponse(); whole = r.read()
+c = http.client.HTTPConnection(HOST, PORT, timeout=10); c.request("GET", "/images/pw084-reaction-cycle.mp4", headers={"Range": "bytes=-50"}); r2 = c.getresponse(); tail = r2.read()
+check("the whole clip and its last bytes match", r.status == 200 and r.getheader("Accept-Ranges") == "bytes" and r2.status == 206 and tail == whole[-50:])
+c = http.client.HTTPConnection(HOST, PORT, timeout=10); c.request("GET", "/images/pw084-reaction-cycle.mp4", headers={"Range": "bytes=99999999-"}); r3 = c.getresponse(); r3.read()
+check("a range past the end is refused", r3.status == 416)
+c = http.client.HTTPConnection(HOST, PORT, timeout=10); c.request("GET", "/images/nope.mp4"); r4 = c.getresponse(); r4.read()
+check("a missing clip is 404", r4.status == 404)
+
 s, _, _ = anon.req("GET", "/privacy")
 check("privacy page", s == 200)
 s, _, _ = anon.req("GET", "/nope")
