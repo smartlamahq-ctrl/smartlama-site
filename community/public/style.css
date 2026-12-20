@@ -74,3 +74,22 @@ form.close label { margin: 0; font-size: .9rem; }
 .dash dl div { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: baseline; }
 .dash dt { font-weight: 600; }
 .dash dd { margin: 0; font-variant-numeric: tabular-nums; text-align: end; }
+
+/* Suggestion box: a slim band at the very top of every page, a mail to Smart Lama */
+.suggest { margin: 0; background: var(--leaf); text-align: center; font-size: .95rem; }
+.suggest a { display: block; color: #fff; text-decoration: none; padding: .55rem 1rem; }
+.suggest a:hover { color: #fff; background: #285c46; }
+.suggest a:hover strong, .suggest a:focus-visible strong { text-decoration: underline; text-underline-offset: 3px; }
+.suggest a:focus-visible { outline-color: #fff; outline-offset: -4px; }
+.suggest .box { font-size: 1.05rem; }
+@media (max-width: 420px) { .suggest .more { display: none; } .suggest a::after { content: ": write to us"; } }
+.foot p { margin: .25rem 0; }
+
+/* Small touches */
+.votes.static { gap: .5rem; }
+.votes.static span + span::before { content: "· "; }
+details.share summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; margin-inline-end: .6rem; border-radius: 50%; background: var(--leaf-light); color: var(--leaf); font-weight: 800; }
+details.share[open] summary::before { content: "−"; }
+details.share summary::-webkit-details-marker { display: none; }
+details.share summary { list-style: none; }
+.idea { box-shadow: 0 1px 0 var(--line); }

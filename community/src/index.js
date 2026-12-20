@@ -7,13 +7,16 @@ const DAY = 86400000, SESSION_DAYS = 30, STATE_MINUTES = 10;
 const COOKIE = "__Host-board", STATE_COOKIE = "__Host-oauth";
 const VOTE = { good: 1, neutral: 0, bad: -1 };
 const NAME_RE = /^[\p{L}\p{M}\p{N} ._-]{2,24}$/u;
-const RESERVED = ["smartlama", "admin", "pondweather", "moderator", "owner"];
+// Staff titles too, so no one looks like they speak for the board (SL-006 close-out, 20 December 2026).
+const RESERVED = ["smartlama", "admin", "pondweather", "moderator", "owner", "mod", "support", "official", "staff", "helpdesk"];
 const MAX_WAITING = 3, MAX_PER_DAY = 5;
 // Look-alike letters (Cyrillic, Greek) folded to Latin, for reserved words and for telling names apart.
 const fold = t => t.normalize("NFKC").toLowerCase().replace(/[аα]/g, "a").replace(/[еε]/g, "e").replace(/[оο]/g, "o").replace(/[рρ]/g, "p").replace(/[сς]/g, "c").replace(/[іι]/g, "i").replace(/[мμ]/g, "m").replace(/[тτ]/g, "t").replace(/[ѕ]/g, "s")
   .replace(/[кκ]/g, "k").replace(/[хχ]/g, "x").replace(/[уυ]/g, "y").replace(/[ν]/g, "v").replace(/[ј]/g, "j").replace(/[һ]/g, "h").replace(/[ԁ]/g, "d").replace(/[ӏ]/g, "l");
 // One display name per person (owner, 20 December 2026, 20:53): "Dana", "dana", "D.ana" and "Dána" are the same name.
 // Only Latin, Greek and Cyrillic accents are dropped: in scripts like Hindi or Japanese the marks are part of the letters.
+// New accounts, and names the owner resets, get a random starter name.
+const starterName = () => "Pond friend " + (1000 + Math.floor(Math.random() * 9000));
 const nameKey = t => fold(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").replace(/[\s._-]+/g, "");
 
 const SECURITY = {
@@ -157,6 +160,8 @@ const NOTICES = {
   changed: "The person changed their name after you opened this page. Please check the idea again.",
   closed: "This account was closed for breaking the community rules, so it can't sign in.",
   "account-closed": "The account is closed.",
+  "name-busy": "No free starter name was found. Please try again.",
+  "name-reset": "The name is reset to a starter name, also on that person's ideas on the board.",
 };
 // The test sign-in: local runs only (DEV_LOGIN in .dev.vars, which is never uploaded), never on an https site.
 const devLogin = (env, url) => env.DEV_LOGIN === "1" && url.hostname === "localhost" && !String(env.SITE_ORIGIN).startsWith("https:");
@@ -272,7 +277,7 @@ async function handle(req, env) {
       // One transaction: the new person, their sign-in and their name, or none of it (two callbacks at once can't make two
       // accounts). A random starter name that is already taken is tried again with another number.
       for (let i = 0; i < 6 && !(await findOwner()); i++) {
-        const starter = "Pond friend " + (1000 + Math.floor(Math.random() * 9000));
+        const starter = starterName();
         try {
           await env.DB.batch([
             env.DB.prepare("INSERT INTO users (name, created_at) VALUES (?, ?)").bind(starter, now()),
@@ -296,7 +301,7 @@ async function handle(req, env) {
   }
 
   // Everything below needs a signed-in person.
-  const SIGNED_IN = ["/account", "/account/name", "/account/delete", "/signout", "/vote", "/ideas", "/admin", "/admin/decide", "/admin/close"];
+  const SIGNED_IN = ["/account", "/account/name", "/account/delete", "/signout", "/vote", "/ideas", "/admin", "/admin/decide", "/admin/close", "/admin/rename"];
   if (!SIGNED_IN.includes(path)) return notFound(user);
   if (!user) return redirect("/signin");
 
@@ -336,7 +341,7 @@ async function handle(req, env) {
     const adminLike = [...pieces, ...runs].some(p => p.includes("admin")) || ADMIN_WORDS.some(w => plain.includes(w));
     if (!NAME_RE.test(name) || nameKey(name).length < 2 || (adminLike && !user.admin)
       || RESERVED.some(r => !(r === "admin" && user.admin) && (joined === r || words.includes(r) || joined.startsWith(r) && r === "smartlama")))
-      return html(V.page({ title: "Name", user, body: V.message("Please choose another name", "2 to 24 letters, numbers, spaces, dots, dashes or underscores. Not the name of the site, and not \u201cadmin\u201d in any spelling.") }), 400);
+      return html(V.page({ title: "Name", user, body: V.message("Please choose another name", "2 to 24 letters, numbers, spaces, dots, dashes or underscores. Not the name of the site or a staff title like \u201cadmin\u201d, \u201csupport\u201d or \u201cmoderator\u201d.") }), 400);
     try {
       // Freed and taken in one transaction; a name someone else holds makes the whole change fail.
       await env.DB.batch([
@@ -400,7 +405,7 @@ async function handle(req, env) {
     const list = status => env.DB.prepare(`SELECT i.*, u.name FROM ideas i LEFT JOIN users u ON u.id = i.user_id WHERE i.status = ?
       ORDER BY COALESCE(i.decided_at, i.created_at) DESC LIMIT 100`).bind(status).all().then(r => r.results);
     const [pending, shown, hidden] = await Promise.all([list("pending"), list("approved"), list("rejected")]);
-    return html(V.page({ title: "Ideas waiting", user, notice, body: V.admin({ pending, shown, hidden, csrf: user.csrf }) }));
+    return html(V.page({ title: "Ideas waiting", user, notice, body: V.admin({ pending, shown, hidden, csrf: user.csrf, me: user.id }) }));
   }
 
   if (path === "/admin/decide" && method === "POST") {
@@ -435,6 +440,30 @@ async function handle(req, env) {
       ...deleteAccount(env, row.user_id),
     ]);
     return redirect(done.at(-1).meta.changes ? "/admin?n=account-closed" : "/admin?n=changed");
+  }
+
+  // Resetting a name that breaks the community rules: the person gets a random starter name, which also replaces the
+  // name on their ideas already on the board. They can choose a new name on their account page.
+  if (path === "/admin/rename" && method === "POST") {
+    const idea = intOf((await req.formData()).get("idea"));
+    const row = idea && (await env.DB.prepare("SELECT user_id FROM ideas WHERE id = ?").bind(idea).first());
+    if (!row?.user_id || row.user_id === user.id) return redirect("/admin");
+    for (let i = 0; i < 6; i++) {
+      const starter = starterName();
+      try {
+        await env.DB.batch([
+          env.DB.prepare("DELETE FROM names WHERE user_id = ?").bind(row.user_id),
+          env.DB.prepare("INSERT INTO names (key, user_id) VALUES (?, ?)").bind(nameKey(starter), row.user_id),
+          env.DB.prepare("UPDATE users SET name = ? WHERE id = ?").bind(starter, row.user_id),
+          env.DB.prepare("UPDATE ideas SET author = ? WHERE user_id = ? AND status = 'approved'").bind(starter, row.user_id),
+        ]);
+        return redirect("/admin?n=name-reset");
+      } catch (e) {
+        // The starter name was taken: try another number.
+        if (!/UNIQUE constraint failed/i.test(String(e?.message || e))) throw e;
+      }
+    }
+    return redirect("/admin?n=name-busy");
   }
 
   return notFound(user);

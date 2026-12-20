@@ -3,6 +3,12 @@
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const VOTES = [["good", 1, "Good"], ["neutral", 0, "Neutral"], ["bad", -1, "Bad"]];
 export const REASONS = { rules: "It didn't fit the community rules.", duplicate: "A similar idea is already on the board.", topic: "It isn't about Pond Weather." };
+// The suggestion box: an email to Smart Lama, for people who'd rather not sign in or have something that isn't an idea for
+// the board. The subject starts with "Suggestion box" so these mails are easy to find. Addresses are wrapped in email_off:
+// Cloudflare's email obfuscation would otherwise add a script that the page's security headers block.
+const CONTACT = "hello@smartlama.app";
+const SUGGEST = `mailto:${CONTACT}?subject=${encodeURIComponent("Suggestion box: a ribbit from the pond")}&body=${encodeURIComponent("Hi Smart Lama,\n\nMy suggestion:\n\n")}`;
+const mail = (href, text, cls = "") => `<!--email_off--><a${cls ? ` class="${cls}"` : ""} href="${href}">${text}</a><!--/email_off-->`;
 const date = ms => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export function page({ title, user, body, notice, turnstile }) {
@@ -14,11 +20,12 @@ export function page({ title, user, body, notice, turnstile }) {
 <title>${esc(title)} · Pond Weather community</title>
 <meta name="description" content="Ideas for Pond Weather: share yours and vote on others.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/style.css?v=3">
 ${turnstile ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
+<p class="suggest">${mail(SUGGEST, '<span class="box" aria-hidden="true">📮</span> <strong>Suggestion box</strong><span class="more">: drop us a note by email, no sign-in needed</span>')}</p>
 <header class="top">
   <a class="brand" href="/">Pond Weather community</a>
   <nav>${user ? `<a href="/account">Account</a>` : `<a href="/signin">Sign in</a>`}</nav>
@@ -28,7 +35,8 @@ ${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ""}
 ${body}
 </main>
 <footer class="foot">
-  <a href="https://smartlama.app/">Smart Lama</a> · <a href="https://pond-weather.smartlama.app/">Open Pond Weather</a> · <a href="/rules">Community rules</a> · <a href="/privacy">Privacy</a>
+  <p><a href="https://smartlama.app/">Smart Lama</a> · <a href="https://pond-weather.smartlama.app/">Open Pond Weather</a> · <a href="/rules">Community rules</a> · <a href="/privacy">Privacy</a></p>
+  <p>Contact: ${mail("mailto:" + CONTACT, CONTACT)}</p>
 </footer>
 </body>
 </html>`;
@@ -129,6 +137,7 @@ ${welcome ? "<p>Choose the name that shows on ideas you share. It doesn't have t
 <form method="post" action="/account/name">
 <input type="hidden" name="csrf" value="${esc(csrf)}">
 <label>Display name <input name="name" required minlength="2" maxlength="24" value="${esc(user.name)}" pattern="[\\p{L}\\p{M}\\p{N} ._\\-]{2,24}"></label>
+<p class="hint">Each name is used by one person only. Keep it friendly, and not someone else's name.</p>
 <button class="primary">${welcome ? "Save and go to the ideas" : "Save name"}</button>
 </form>
 ${welcome ? "" : `${myIdeas(ideas)}
@@ -146,10 +155,13 @@ ${unlinked.length ? `<p><a href="/signin">Add another sign-in</a> (${unlinked.ma
 </section>`;
 }
 
-export function admin({ pending, shown, hidden, csrf }) {
+export function admin({ pending, shown, hidden, csrf, me }) {
   // `seen` carries the name the owner sees; approval goes through only if it is still the person's name.
   const row = (i, shownName, actions) => `<article class="idea"><h2>${esc(i.title)}</h2><p class="meta">${esc(shownName || "No name")} · ${date(i.created_at)} · #${i.id}</p><p class="text">${esc(i.body)}</p>
-<form method="post" action="/admin/decide" class="row"><input type="hidden" name="csrf" value="${esc(csrf)}"><input type="hidden" name="idea" value="${i.id}"><input type="hidden" name="seen" value="${esc(i.user_id ? i.name : "")}">${actions}</form>${close(i)}</article>`;
+<form method="post" action="/admin/decide" class="row"><input type="hidden" name="csrf" value="${esc(csrf)}"><input type="hidden" name="idea" value="${i.id}"><input type="hidden" name="seen" value="${esc(i.user_id ? i.name : "")}">${actions}</form>${rename(i)}${close(i)}</article>`;
+  // Reset a name that breaks the rules (not shown for the owner's own ideas).
+  const rename = i => i.user_id && i.user_id !== me ? `<form method="post" action="/admin/rename" class="row close"><input type="hidden" name="csrf" value="${esc(csrf)}"><input type="hidden" name="idea" value="${i.id}">
+<span class="hint">Name breaks the rules?</span><button class="outline">Reset name</button></form>` : "";
   const close = i => i.user_id ? `<form method="post" action="/admin/close" class="row close"><input type="hidden" name="csrf" value="${esc(csrf)}"><input type="hidden" name="idea" value="${i.id}">
 <label class="check"><input type="checkbox" name="sure" value="yes" required> Close this person's account (they can't sign up again)</label><button class="danger">Close account</button></form>` : "";
   // The person sees the reason on their account page.
@@ -170,7 +182,7 @@ export function privacy() {
 
 <h2 id="keeps">What the board keeps</h2>
 <ul>
-<li><strong>Your display name</strong>, which you choose. It shows on ideas of yours that Smart Lama has approved; an approved idea keeps the name you had when it was approved.</li>
+<li><strong>Your display name</strong>, which you choose. It shows on ideas of yours that Smart Lama has approved; an approved idea keeps the name you had when it was approved. If a name breaks the community rules, Smart Lama may replace it with a starter name, also on your ideas.</li>
 <li><strong>A scrambled code for each sign-in</strong> you use (Google, Microsoft, Discord or Facebook), made from that account's ID with a secret key. Without the board's secret key it can't be read back as your account ID, but it lets the board recognise you next time. If you add more than one sign-in, the board knows they belong to one person.</li>
 <li><strong>A scrambled code of your email address</strong>, made the same way with the secret key. It lets Google, Microsoft, Discord and Facebook sign-ins with the same verified email open one account. The address itself is never stored.</li>
 <li><strong>Your ideas and your votes</strong>, and when you joined, voted or sent an idea. Ideas Smart Lama doesn't show stay with your account until you delete it. Vote totals are public; who voted what is not shown to anyone.</li>
@@ -206,8 +218,11 @@ export function privacy() {
 <h2 id="age">Age</h2>
 <p>You must be at least 13 to sign in, or older if your country sets a higher age. If we learn that someone under that age has an account, we delete it.</p>
 
+<h2 id="mail">Writing to us</h2>
+<p>Mail to the suggestion box or to the address below reaches Smart Lama through Cloudflare Email Routing and is read in Gmail (Google). We use your email address and message only to read and answer it, and keep them no longer than needed for that. Your mail isn't added to the board.</p>
+
 <h2 id="contact">Questions</h2>
-<p><!--email_off--><a href="mailto:hello@smartlama.app">hello@smartlama.app</a><!--/email_off--></p>
+<p>${mail("mailto:" + CONTACT, CONTACT)}</p>
 <p class="hint">Last updated: 20 December 2026</p>
 </section>`;
 }
@@ -223,9 +238,10 @@ export function rules() {
 <li><strong>Keep it private.</strong> No personal details, yours or anyone else's.</li>
 <li><strong>Share only what's yours</strong> to share.</li>
 <li><strong>One person, one voice.</strong> Don't use extra accounts to vote more.</li>
+<li><strong>Pick a fair name.</strong> Your display name follows these rules too: nothing rude, no one else's name, nothing that looks like Smart Lama staff, and no personal details like a phone number.</li>
 </ol>
 <h2 id="broken">If a rule is broken</h2>
-<p>Smart Lama reads every idea before it shows. We may remove posts that break these rules. For serious or repeated cases we close the account, and it can't sign up again. To report something: <!--email_off--><a href="mailto:hello@smartlama.app">hello@smartlama.app</a><!--/email_off--></p>
+<p>Smart Lama reads every idea before it shows. We may remove posts that break these rules. If a name breaks them, we may replace it with a starter name, also on your ideas. For serious or repeated cases we close the account, and it can't sign up again. To report something: ${mail("mailto:" + CONTACT, CONTACT)}</p>
 <h2 id="ideas">Your ideas</h2>
 <p>Sharing an idea is a gift to Pond Weather. It isn't confidential, and Smart Lama may use it, change it or build it into Pond Weather or other Smart Lama apps, without payment or credit. We may already be working on something similar.</p>
 <p class="hint">Last updated: 20 December 2026 · <a href="/privacy">Privacy</a></p>
