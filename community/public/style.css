@@ -5,8 +5,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-@font-face { font-family: "Figtree"; src: url("/figtree-latin.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 400 1rem/1.6 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
 a { color: var(--ink); text-underline-offset: 3px; }
 a:hover { color: var(--leaf); }
 :focus-visible { outline: 3px solid var(--leaf); outline-offset: 3px; border-radius: 6px; }
