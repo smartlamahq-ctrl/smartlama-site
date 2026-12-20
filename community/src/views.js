@@ -193,7 +193,7 @@ export function privacy() {
 <p>To sign you in, the board asks each service for your account ID and your email address. Some sign-in screens say the board may receive more (Facebook: your name and profile picture; Discord: your username and avatar); the board keeps none of that. It uses the email only to make its scrambled code, and joins accounts only when the service says the email is verified. It never stores or shows your email address.</p>
 
 <h2 id="why">Why</h2>
-<p>To run the board: sign you in, keep one vote per person, show ideas you send, and stop spam and abuse; and to read and answer mail you send us. Nothing is sold or used for advertising. For people in the EU or UK, the legal basis is providing the board you asked to use (GDPR article 6(1)(b)) and, for stopping abuse and for answering your mail, Smart Lama's legitimate interest in keeping the board safe and in answering you (article 6(1)(f)).</p>
+<p>To run the board: sign you in, keep one vote per person, show ideas you send, and stop spam and abuse; and to read and answer mail you send us and consider the ideas in it. Nothing is sold or used for advertising. For people in the EU or UK, the legal basis is providing the board you asked to use (GDPR article 6(1)(b)) and, for stopping abuse and for your mail, Smart Lama's legitimate interest in keeping the board safe, answering you and improving its apps (article 6(1)(f)).</p>
 
 <h2 id="others">Who else handles data</h2>
 <p>Cloudflare hosts the board and its database. It processes technical data such as your IP address to deliver the pages and protect them. When you send an idea, Cloudflare Turnstile may check that you are a person. Cloudflare may process data in the United States and other countries under its data processing terms. Google, Microsoft, Discord and Facebook handle the sign-in step under their own privacy policies.</p>
@@ -219,7 +219,7 @@ export function privacy() {
 <p>You must be at least 13 to sign in, or older if your country sets a higher age. If we learn that someone under that age has an account, we delete it.</p>
 
 <h2 id="mail">Writing to us</h2>
-<p>Mail to the suggestion box or to the address below reaches Smart Lama through Cloudflare Email Routing and is read in Gmail (Google). We use your email address and message only to read and answer it, and keep them no longer than needed for that; you can ask us to delete them at any time. Cloudflare and Google may process mail in the United States and other countries under their own terms. Your mail isn't added to the board, and ideas you send by mail are treated as described in the <a href="/rules#ideas">Community rules</a>.</p>
+<p>Mail to the suggestion box or to the address below reaches Smart Lama through Cloudflare Email Routing and is read in Gmail (Google). We use your email address only to answer you, and your message to answer you and to consider the ideas in it. We keep them no longer than needed for that; you can ask us to delete them at any time. Cloudflare and Google may process mail in the United States and other countries under their own terms. Your mail isn't added to the board, and ideas you send by mail are treated as described in the <a href="/rules#ideas">Community rules</a>.</p>
 
 <h2 id="contact">Questions</h2>
 <p>${mail("mailto:" + CONTACT, CONTACT)}</p>
