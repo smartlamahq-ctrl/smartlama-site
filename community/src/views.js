@@ -14,7 +14,7 @@ export function page({ title, user, body, notice, turnstile }) {
 <title>${esc(title)} · Pond Weather community</title>
 <meta name="description" content="Ideas for Pond Weather: share yours and vote on others.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css?v=1">
+<link rel="stylesheet" href="/style.css?v=2">
 ${turnstile ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ""}
 </head>
 <body>
@@ -48,13 +48,19 @@ function counts(idea) {
   return `<p class="votes static">${VOTES.map(([k, , label]) => `<span>${label} ${idea[k] ?? 0}</span>`).join("")}</p>`;
 }
 
+// An idea's pictures: still images, or a short clip that plays only when the person presses play (no autoplay, no sound).
+const size = i => i.w ? ` width="${Number(i.w)}" height="${Number(i.h)}"` : "";
+const media = i => i.video
+  ? `<video controls muted playsinline loop preload="none" poster="${esc(i.poster)}"${size(i)} aria-label="${esc(i.alt)}"><source src="${esc(i.video)}" type="video/mp4"></video>`
+  : `<img src="${esc(i.src)}" alt="${esc(i.alt)}"${size(i)} loading="lazy">`;
+
 function ideaCard(idea, user, mine, csrf) {
   const images = idea.images ? JSON.parse(idea.images) : [];
   return `<article class="idea" id="idea-${idea.id}">
 <h2>${esc(idea.title)}</h2>
 <p class="meta">${esc(idea.author || "A Pond Weather friend")} · ${date(idea.decided_at || idea.created_at)}</p>
 <p class="text">${esc(idea.body)}</p>
-${images.map(i => `<img src="${esc(i.src)}" alt="${esc(i.alt)}"${i.w ? ` width="${Number(i.w)}" height="${Number(i.h)}"` : ""} loading="lazy">`).join("")}
+${images.map(media).join("")}
 ${user ? voteForm(idea, mine, csrf) : counts(idea) + `<p class="hint"><a href="/signin">Sign in</a> to vote.</p>`}
 </article>`;
 }
@@ -100,9 +106,25 @@ function myIdeas(ideas) {
   return `<h2>Your ideas</h2><ul class="mine">${ideas.map(i => `<li><strong>${esc(i.title)}</strong><br><span class="hint">${esc(state(i))}</span></li>`).join("")}</ul>`;
 }
 
-export function account({ user, linked, unlinked, csrf, welcome, ideas = [] }) {
+// The owner's dashboard on their own account page: counts only, nothing about any one person.
+function dashboard(d) {
+  const n = v => Number(v) || 0;
+  return `<section class="dash" aria-labelledby="dash-h">
+<h2 id="dash-h">Admin dashboard</h2>
+<dl>
+<div><dt>Ideas waiting</dt><dd>${n(d.pending)}</dd></div>
+<div><dt>Ideas</dt><dd>${n(d.shown)} shown · ${n(d.hidden)} not shown</dd></div>
+<div><dt>People</dt><dd>${n(d.people)} · ${n(d.peopleWeek)} new this week</dd></div>
+<div><dt>Votes</dt><dd>${n(d.votes)} · ${n(d.votesWeek)} this week</dd></div>
+</dl>
+<p><a class="button primary" href="/admin">Review ideas</a></p>
+</section>`;
+}
+
+export function account({ user, linked, unlinked, csrf, welcome, ideas = [], dash = null }) {
   return `<section class="panel">
 <h1>${welcome ? "Welcome!" : "Your board account"}</h1>
+${!welcome && dash ? dashboard(dash) : ""}
 ${welcome ? "<p>Choose the name that shows on ideas you share. It doesn't have to be your real name.</p>" : ""}
 <form method="post" action="/account/name">
 <input type="hidden" name="csrf" value="${esc(csrf)}">

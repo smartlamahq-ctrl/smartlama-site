@@ -7,14 +7,14 @@
   "name": "smartlama-community",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": false },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/images/*.mp4"] },
   "d1_databases": [
     { "binding": "DB", "database_name": "smartlama-community", "database_id": "88412dba-4001-45c5-9eb8-f6c050e9e232" }
   ],
   "vars": {
     "SITE_ORIGIN": "https://community.smartlama.app",
-    "ADMIN_SUBJECTS": "",
-    "GOOGLE_CLIENT_ID": "",
+    "ADMIN_SUBJECTS": "google:217b4637821fd1305642860e88643e2ddf97ba72257f70d6b61dbe2aafdbedfd",
+    "GOOGLE_CLIENT_ID": "427349502887-hn0fo4vti020093hm3edehu6aoctjn0j.apps.googleusercontent.com",
     "MICROSOFT_CLIENT_ID": "",
     "DISCORD_CLIENT_ID": "",
     "FACEBOOK_CLIENT_ID": "",
