@@ -248,7 +248,8 @@ async function handle(req, env) {
   if (path === "/account" && method === "GET") {
     const linked = (await env.DB.prepare("SELECT provider FROM identities WHERE user_id = ? ORDER BY created_at").bind(user.id).all()).results.map(r => r.provider);
     const unlinked = enabledProviders(env).filter(p => !linked.includes(p)).map(p => PROVIDERS[p].label);
-    return html(V.page({ title: "Your account", user, notice, body: V.account({ user, linked: linked.map(p => PROVIDERS[p]?.label || (p === "dev" ? "Test account" : p)), unlinked, csrf: user.csrf, welcome: url.searchParams.get("welcome") === "1" }) }));
+    const ideas = (await env.DB.prepare("SELECT title, status, reason FROM ideas WHERE user_id = ? ORDER BY created_at DESC LIMIT 50").bind(user.id).all()).results;
+    return html(V.page({ title: "Your account", user, notice, body: V.account({ ideas, user, linked: linked.map(p => PROVIDERS[p]?.label || (p === "dev" ? "Test account" : p)), unlinked, csrf: user.csrf, welcome: url.searchParams.get("welcome") === "1" }) }));
   }
 
   if (path === "/account/name" && method === "POST") {
@@ -316,17 +317,20 @@ async function handle(req, env) {
 
   if (path === "/admin/decide" && method === "POST") {
     const form = await req.formData();
-    const idea = intOf(form.get("idea")), to = String(form.get("to")), seen = String(form.get("seen") ?? "");
+    const idea = intOf(form.get("idea")), seen = String(form.get("seen") ?? "");
+    const to = form.get("approve") ? "approved" : form.get("to") === "rejected" ? "rejected" : "";
+    const why = String(form.get("why") || "");
     if (!idea) return redirect("/admin");
     if (to === "approved") {
       // The name goes public only as the owner saw it on the page.
-      const r = await env.DB.prepare(`UPDATE ideas SET status = 'approved', decided_at = ?, author = CASE WHEN user_id IS NULL THEN author ELSE ? END
+      const r = await env.DB.prepare(`UPDATE ideas SET status = 'approved', decided_at = ?, reason = NULL, author = CASE WHEN user_id IS NULL THEN author ELSE ? END
         WHERE id = ? AND status IN ('pending', 'rejected') AND (user_id IS NULL OR (SELECT name FROM users WHERE id = ideas.user_id) = ?)`).bind(now(), seen, idea, seen).run();
       if (!r.meta.changes) {
         const now_ = await env.DB.prepare("SELECT status FROM ideas WHERE id = ?").bind(idea).first();
         return redirect(now_?.status === "approved" ? "/admin" : "/admin?n=changed");
       }
-    } else if (to === "rejected") await env.DB.prepare("UPDATE ideas SET status = 'rejected', decided_at = ? WHERE id = ?").bind(now(), idea).run();
+    } else if (to === "rejected" && Object.hasOwn(V.REASONS, why))
+      await env.DB.prepare("UPDATE ideas SET status = 'rejected', reason = ?, decided_at = ? WHERE id = ?").bind(why, now(), idea).run();
     return redirect("/admin");
   }
 

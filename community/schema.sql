@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS ideas (
   body TEXT NOT NULL,
   images TEXT,                        -- JSON list of {src, alt} for Smart Lama's own ideas
   status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'rejected')),
+  reason TEXT,                        -- why a rejected or hidden idea isn't shown: rules | duplicate | topic
   created_at INTEGER NOT NULL,
   decided_at INTEGER
 );

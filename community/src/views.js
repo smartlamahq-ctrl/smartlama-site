@@ -2,6 +2,7 @@
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const VOTES = [["good", 1, "Good"], ["neutral", 0, "Neutral"], ["bad", -1, "Bad"]];
+export const REASONS = { rules: "It didn't fit the community rules.", duplicate: "A similar idea is already on the board.", topic: "It isn't about Pond Weather." };
 const date = ms => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export function page({ title, user, body, notice, turnstile }) {
@@ -93,7 +94,13 @@ ${link ? '<p class="back"><a href="/account">Back to your account</a></p>' : ""}
 </section>`;
 }
 
-export function account({ user, linked, unlinked, csrf, welcome }) {
+function myIdeas(ideas) {
+  if (!ideas.length) return "";
+  const state = i => i.status === "approved" ? "On the board" : i.status === "pending" ? "Waiting for Smart Lama to read it" : "Not shown. " + (REASONS[i.reason] || "");
+  return `<h2>Your ideas</h2><ul class="mine">${ideas.map(i => `<li><strong>${esc(i.title)}</strong><br><span class="hint">${esc(state(i))}</span></li>`).join("")}</ul>`;
+}
+
+export function account({ user, linked, unlinked, csrf, welcome, ideas = [] }) {
   return `<section class="panel">
 <h1>${welcome ? "Welcome!" : "Your board account"}</h1>
 ${welcome ? "<p>Choose the name that shows on ideas you share. It doesn't have to be your real name.</p>" : ""}
@@ -102,7 +109,8 @@ ${welcome ? "<p>Choose the name that shows on ideas you share. It doesn't have t
 <label>Display name <input name="name" required minlength="2" maxlength="24" value="${esc(user.name)}" pattern="[\\p{L}\\p{M}\\p{N} ._\\-]{2,24}"></label>
 <button class="primary">${welcome ? "Save and go to the ideas" : "Save name"}</button>
 </form>
-${welcome ? "" : `<h2>Sign-ins</h2>
+${welcome ? "" : `${myIdeas(ideas)}
+<h2>Sign-ins</h2>
 <ul class="linked">${linked.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
 ${unlinked.length ? `<p><a href="/signin">Add another sign-in</a> (${unlinked.map(esc).join(", ")})</p>` : ""}
 <form method="post" action="/signout"><input type="hidden" name="csrf" value="${esc(csrf)}"><button class="outline">Sign out</button></form>
@@ -122,11 +130,13 @@ export function admin({ pending, shown, hidden, csrf }) {
 <form method="post" action="/admin/decide" class="row"><input type="hidden" name="csrf" value="${esc(csrf)}"><input type="hidden" name="idea" value="${i.id}"><input type="hidden" name="seen" value="${esc(i.user_id ? i.name : "")}">${actions}</form>${close(i)}</article>`;
   const close = i => i.user_id ? `<form method="post" action="/admin/close" class="row close"><input type="hidden" name="csrf" value="${esc(csrf)}"><input type="hidden" name="idea" value="${i.id}">
 <label class="check"><input type="checkbox" name="sure" value="yes" required> Close this person's account (they can't sign up again)</label><button class="danger">Close account</button></form>` : "";
-  const approve = label => `<button name="to" value="approved" class="primary">${label}</button>`;
+  // The person sees the reason on their account page.
+  const reject = label => `<button name="why" value="rules" class="danger">${label}: rules</button><button name="why" value="duplicate" class="danger">${label}: already suggested</button><button name="why" value="topic" class="danger">${label}: off topic</button><input type="hidden" name="to" value="rejected">`;
+  const approve = label => `<button name="approve" value="1" class="primary">${label}</button>`;
   return `<section class="intro"><h1>Ideas waiting (${pending.length})</h1><p>Approving shows the idea with the name above.</p></section>
-${pending.map(i => row(i, i.name, approve("Approve") + `<button name="to" value="rejected" class="danger">Reject</button>`)).join("") || "<p>Nothing waiting.</p>"}
+${pending.map(i => row(i, i.name, approve("Approve") + reject("Reject"))).join("") || "<p>Nothing waiting.</p>"}
 <section class="intro"><h2>On the board (${shown.length})</h2></section>
-${shown.map(i => row(i, i.author, `<button name="to" value="rejected" class="danger">Hide</button>`)).join("")}
+${shown.map(i => row(i, i.author, reject("Hide"))).join("")}
 <section class="intro"><h2>Rejected or hidden (${hidden.length})</h2></section>
 ${hidden.map(i => row(i, i.user_id ? i.name : i.author, approve("Show again"))).join("")}`;
 }
