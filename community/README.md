@@ -28,6 +28,12 @@ Secrets, set in the Cloudflare dashboard (Workers → `smartlama-community` → 
 Each provider needs an app under the SmartLama account, with this exact redirect address:
 `https://community.smartlama.app/auth/<provider>/callback` (`google`, `microsoft`, `discord`, `facebook`).
 
+Turnstile (spam check) is supported in the code but off; turn it on only if spam appears, and name it on the privacy page again when you do.
+
+Mail kept by hand (the privacy page promises it): once a month in the brand Gmail, search `older_than:1y`, keep threads with a newer message or labelled `Rights request` or `Abuse report` (those for 3 years), delete the rest, and empty Trash. Delete a person's mail sooner when they ask, keeping only a note of the request.
+
+Live providers: Google and Discord. Microsoft and Facebook are supported in the code but not set up (decided 20 December 2026 in [SL-007](https://github.com/smartlamahq-ctrl/smartlama-site/issues/34): Microsoft now needs a directory, which usually means an Azure account with a payment card; Facebook needs a personal Facebook developer account and adds little next to Google and Discord). Setting one up later also needs the privacy page to name it again.
+
 Before the providers: the consent screens must show only the brand (Smart Lama, `hello@smartlama.app`, the brand Gmail), never a personal name: Discord apps under a Developer Team named Smart Lama; Microsoft with a publisher domain on `smartlama.app` or a brand-named tenant. Every provider gets the privacy page `https://community.smartlama.app/privacy` and, where it asks for terms, `https://community.smartlama.app/privacy#ideas`.
 
 | Provider | Where | Scope asked |

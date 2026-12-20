@@ -178,34 +178,34 @@ ${hidden.map(i => row(i, i.user_id ? i.name : i.author, approve("Show again"))).
 export function privacy() {
   return `<section class="panel prose">
 <h1>Privacy</h1>
-<p>The Pond Weather community board (community.smartlama.app) is run by Smart Lama. This page says what it keeps and why.</p>
+<p>The Pond Weather community board (community.smartlama.app) is run by Smart Lama, the name under which one individual publishes free apps. Smart Lama is the data controller (the one who decides how your data is used); contact: ${mail("mailto:" + CONTACT, CONTACT)}. You can read the board without an account; signing in is only needed to vote or send ideas. This page says what the board keeps and why.</p>
 
 <h2 id="keeps">What the board keeps</h2>
 <ul>
 <li><strong>Your display name</strong>, which you choose. It shows on ideas of yours that Smart Lama has approved; an approved idea keeps the name you had when it was approved, except when Smart Lama resets a name that breaks the community rules: then a starter name replaces it on your approved ideas too.</li>
-<li><strong>A scrambled code for each sign-in</strong> you use (Google, Microsoft, Discord or Facebook), made from that account's ID with a secret key. Without the board's secret key it can't be read back as your account ID, but it lets the board recognise you next time. If you add more than one sign-in, the board knows they belong to one person.</li>
-<li><strong>A scrambled code of your email address</strong>, made the same way with the secret key. It lets Google, Microsoft, Discord and Facebook sign-ins with the same verified email open one account. The address itself is never stored.</li>
+<li><strong>A scrambled code for each sign-in</strong> you use (Google or Discord), made from that account's ID with a secret key. Without the board's secret key it can't be read back as your account ID, but it lets the board recognise you next time. If you add more than one sign-in, the board knows they belong to one person.</li>
+<li><strong>A scrambled code of your email address</strong>, made the same way with the secret key. It lets Google and Discord sign-ins with the same verified email open one account. The address itself is never stored.</li>
 <li><strong>Your ideas and your votes</strong>, and when you joined, voted or sent an idea. Ideas Smart Lama doesn't show stay with your account until you delete it. Vote totals are public; who voted what is not shown to anyone.</li>
 <li><strong>One cookie</strong> that keeps you signed in for up to 30 days. It is needed for signing in, so there is no cookie banner. No ads, no tracking, no analytics.</li>
 </ul>
 
 <h2 id="signin">Signing in</h2>
-<p>To sign you in, the board asks each service for your account ID and your email address. Some sign-in screens say the board may receive more (Facebook: your name and profile picture; Discord: your username and avatar); the board keeps none of that. It uses the email only to make its scrambled code, and joins accounts only when the service says the email is verified. It never stores or shows your email address.</p>
+<p>To sign you in, the board asks each service for your account ID and your email address. The Discord sign-in screen says the board may also receive your username and avatar; the board keeps none of that. It uses the email only to make its scrambled code, and joins accounts only when the service says the email is verified. It never stores or shows your email address.</p>
 
 <h2 id="why">Why</h2>
-<p>To run the board: sign you in, keep one vote per person, show ideas you send, and stop spam and abuse; and to read and answer mail you send us and consider the ideas in it. Nothing is sold or used for advertising. For people in the EU or UK, the legal basis is providing the board you asked to use (GDPR article 6(1)(b)) and, for stopping abuse and for your mail, Smart Lama's legitimate interest in keeping the board safe, answering you and improving its apps (article 6(1)(f)).</p>
+<p>To run the board: sign you in, keep one vote per person, show ideas you send, and stop spam and abuse; and to read and answer mail you send us and consider the ideas in it. Nothing is sold or used for advertising, and no automated decisions with legal or similarly significant effects are made about you. Where data-protection law such as the GDPR applies to you, the legal basis is providing the board you asked to use (article 6(1)(b)) and, for stopping abuse and for your mail, Smart Lama's legitimate interest in keeping the board safe, answering you and improving its apps (article 6(1)(f)).</p>
 
 <h2 id="others">Who else handles data</h2>
-<p>Cloudflare hosts the board and its database. It processes technical data such as your IP address to deliver the pages and protect them. When you send an idea, Cloudflare Turnstile may check that you are a person. Cloudflare may process data in the United States and other countries under its data processing terms. Google, Microsoft, Discord and Facebook handle the sign-in step under their own privacy policies.</p>
+<p>Cloudflare hosts the board and its database. It processes technical data such as your IP address to deliver the pages and protect them. Cloudflare may process data in the United States and other countries under its data processing terms. Google and Discord handle the sign-in step under their own privacy policies.</p>
 
 <h2 id="how-long">How long</h2>
-<p>Until you delete your account. Deleted data leaves the database at once, and the database's restore copies within 30 days. Cloudflare keeps short technical logs for a few days.</p>
+<p>Account data: until you delete your account. Deleted data leaves the database at once, and the database's restore copies within 30 days. Codes of accounts closed for breaking the rules are kept so they can't sign up again. Cloudflare keeps short technical logs for a few days. Mail: 12 months after the last message, then we delete it, or sooner if you ask; mail about a data-protection request or an abuse report up to 3 years (see Writing to us).</p>
 
 <h2 id="ideas">Sharing ideas</h2>
 <p>Ideas show publicly with your display name once Smart Lama approves them. What you may post, and how Smart Lama may use your ideas, is in the <a href="/rules">Community rules</a>. If we close an account for breaking the community rules, we keep its scrambled sign-in and email codes so it can't sign up again.</p>
 
 <h2 id="rights">Your choices and rights</h2>
-<p>On your account page you can change your name, add sign-ins, sign out, or delete your account. You can also ask for a copy of your data, a correction, removal of an idea of yours from the board, or object to its use, by writing to the address below. We may ask you to sign in to confirm it's you. You may also complain to your local data protection authority.</p>
+<p>On your account page you can change your name, add sign-ins, sign out, or delete your account. You can also ask for a copy of your data, a correction, removal of an idea of yours from the board, or object to uses based on our legitimate interest, by writing to the address below. We may ask you to sign in to confirm it's you. You may also complain to your local data protection authority.</p>
 
 <h2 id="delete">Delete your data</h2>
 <ol>
@@ -213,13 +213,13 @@ export function privacy() {
 <li>Open <strong>Account</strong> at the top.</li>
 <li>Under <strong>Delete your account</strong>, tick the box and press <strong>Delete my account</strong>.</li>
 </ol>
-<p>This removes your name, sign-ins, votes and ideas that are still waiting, and can't be undone. Ideas already on the board stay, without your name, unless you ask us to remove them. If you can't sign in, write to the address below. You can also remove the board from the connected apps in your Google, Microsoft, Discord or Facebook settings.</p>
+<p>This removes your name, sign-ins, votes and ideas that are still waiting, and can't be undone. Ideas already on the board stay, without your name, unless you ask us to remove them. If you can't sign in, write to the address below. You can also remove the board from the connected apps in your Google or Discord settings.</p>
 
 <h2 id="age">Age</h2>
 <p>You must be at least 13 to sign in, or older if your country sets a higher age. If we learn that someone under that age has an account, we delete it.</p>
 
 <h2 id="mail">Writing to us</h2>
-<p>Mail to the suggestion box or to the address below reaches Smart Lama through Cloudflare Email Routing and is read in Gmail (Google). We use your email address only to answer you, and your message to answer you and to consider the ideas in it. We keep them no longer than needed for that; you can ask us to delete them at any time. Cloudflare and Google may process mail in the United States and other countries under their own terms. Your mail isn't added to the board, and ideas you send by mail are treated as described in the <a href="/rules#ideas">Community rules</a>.</p>
+<p>Mail to the suggestion box or to the address below is forwarded by Cloudflare Email Routing to a Gmail inbox that Smart Lama reads. Google runs Gmail and handles the mail under its own privacy policy, as a separate controller. We use your email address only to answer you, and your message to answer you and to consider the ideas in it. We keep your mail for 12 months after the last message, then delete it; you can ask us to delete it sooner (we keep only a short note that you asked). If your idea becomes part of an app, the idea may stay without your address. Mail about a data-protection request or an abuse report may be kept for up to 3 years in case of a dispute. Cloudflare and Google may process mail in the United States and other countries under their own terms and safeguards. Your mail isn't added to the board, and ideas you send by mail are treated as described in the <a href="/rules#ideas">Community rules</a>.</p>
 
 <h2 id="contact">Questions</h2>
 <p>${mail("mailto:" + CONTACT, CONTACT)}</p>
