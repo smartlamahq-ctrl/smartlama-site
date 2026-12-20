@@ -237,6 +237,8 @@ c = http.client.HTTPConnection(HOST, PORT, timeout=10); c.request("GET", "/image
 check("a range past the end is refused", r3.status == 416)
 c = http.client.HTTPConnection(HOST, PORT, timeout=10); c.request("GET", "/images/nope.mp4"); r4 = c.getresponse(); r4.read()
 check("a missing clip is 404", r4.status == 404)
+c = http.client.HTTPConnection(HOST, PORT, timeout=10); c.request("GET", "/images/pw084-reaction-cycle.mp4", headers={"Range": "bytes=5-3"}); r5 = c.getresponse(); r5.read()
+check("a backwards range gets the whole clip", r5.status == 200)
 
 s, _, _ = anon.req("GET", "/privacy")
 check("privacy page", s == 200)

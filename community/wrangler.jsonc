@@ -13,7 +13,7 @@
   ],
   "vars": {
     "SITE_ORIGIN": "https://community.smartlama.app",
-    "ADMIN_SUBJECTS": "",
+    "ADMIN_SUBJECTS": "google:217b4637821fd1305642860e88643e2ddf97ba72257f70d6b61dbe2aafdbedfd",
     "GOOGLE_CLIENT_ID": "427349502887-hn0fo4vti020093hm3edehu6aoctjn0j.apps.googleusercontent.com",
     "MICROSOFT_CLIENT_ID": "",
     "DISCORD_CLIENT_ID": "",

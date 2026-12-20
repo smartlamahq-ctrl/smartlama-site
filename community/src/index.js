@@ -368,20 +368,25 @@ async function clip(req, env) {
   if (req.method !== "GET" && req.method !== "HEAD") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   const file = await env.ASSETS.fetch(new Request(url.origin + url.pathname));
   if (!file.ok) return file;
-  const all = new Uint8Array(await file.arrayBuffer()), size = all.length;
-  const headers = { "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" };
+  const all = new Uint8Array(await file.arrayBuffer()), size = all.length, etag = file.headers.get("ETag");
+  const headers = { "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff", ...(etag ? { ETag: etag } : {}) };
+  const whole = () => new Response(req.method === "HEAD" ? null : all, { headers: { ...headers, "Content-Length": String(size) } });
   const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("Range") || "");
-  if (!m || (m[1] === "" && m[2] === "")) return new Response(req.method === "HEAD" ? null : all, { headers: { ...headers, "Content-Length": String(size) } });
+  const ifRange = req.headers.get("If-Range");
+  // No usable single range, a backwards range, or an If-Range that no longer matches: the whole file (RFC 9110).
+  if (!m || (m[1] === "" && m[2] === "") || (m[1] !== "" && m[2] !== "" && Number(m[2]) < Number(m[1])) || (ifRange && ifRange !== etag)) return whole();
   let start, end;
   if (m[1] === "") { start = Math.max(0, size - Number(m[2])); end = size - 1; }
   else { start = Number(m[1]); end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1); }
   if (start >= size || start > end) return new Response(null, { status: 416, headers: { ...headers, "Content-Range": `bytes */${size}` } });
-  return new Response(req.method === "HEAD" ? null : all.slice(start, end + 1), { status: 206, headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": String(end - start + 1) } });
+  return new Response(req.method === "HEAD" ? null : all.subarray(start, end + 1), { status: 206, headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": String(end - start + 1) } });
 }
 
 export default {
   async fetch(req, env) {
-    if (/^\/images\/[\w.-]+\.mp4$/.test(new URL(req.url).pathname)) return clip(req, env);
+    if (/^\/images\/[\w.-]+\.mp4$/.test(new URL(req.url).pathname)) {
+      try { return await clip(req, env); } catch (e) { console.log("clip error", String(e?.message || e)); return new Response("Please try again in a moment.", { status: 500, headers: SECURITY }); }
+    }
     if (!env.HASH_KEY || env.HASH_KEY.length < 32) return new Response("The board is not set up yet.", { status: 503, headers: SECURITY });
     try {
       return await handle(req, env);
