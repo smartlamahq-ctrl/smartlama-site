@@ -292,9 +292,15 @@ for i in range(3):
     check(f"newcomer {i} gets an account even after merges and deletions", loc == "/account?welcome=1" and p.cookie)
 una = Person(); una.signin("una"); s, loc, _ = una.req("POST", "/account/name", {"name": "Dana K"})
 check("a free name can be taken", loc == "/?n=name")
-for same in ["dana k", "Dana_K", "D.ana-K", "Dána K", "Dаna K"]:
+for same in ["dana k", "Dana_K", "D.ana-K", "Dána K", "Dаna K", "Dana К"]:
     other = Person(); other.signin("other-" + str(abs(hash(same)))); s, _, _ = other.req("POST", "/account/name", {"name": same})
     check(f"{same!r} counts as the same name and is refused", s == 409)
+for pair in [("राम", "रीमा"), ("がく", "かく")]:
+    a, b = Person(), Person(); a.signin("a-" + str(len(pair[0])) + pair[1].encode().hex()[:8]); b.signin("b-" + pair[1].encode().hex()[:8])
+    s1, l1, _ = a.req("POST", "/account/name", {"name": pair[0]}); s2, l2, _ = b.req("POST", "/account/name", {"name": pair[1]})
+    check(f"{pair[0]} and {pair[1]} are different names", l1 == "/?n=name" and l2 == "/?n=name")
+s, _, _ = una.req("POST", "/account/name", {"name": "._"})
+check("a name with no letters is refused", s == 400)
 s, loc, _ = una.req("POST", "/account/name", {"name": "dana k"})
 check("the holder can change the spelling of their own name", loc == "/?n=name")
 una.req("POST", "/account/name", {"name": "Una"})
