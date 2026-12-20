@@ -45,8 +45,8 @@ class Person:
         m = re.search(r'name="csrf" value="([^"]+)"', t)
         return m.group(1) if m else ""
 
-    def signin(self, who, link=False):
-        return self.req("GET", f"/auth/dev/callback?as={who}" + ("&link=1" if link else ""))
+    def signin(self, who, link=False, email=None):
+        return self.req("GET", f"/auth/dev/callback?as={who}" + ("&link=1" if link else "") + (f"&email={urllib.parse.quote(email)}" if email else ""))
 
 
 def has(t, label, n):
@@ -145,7 +145,7 @@ c = http.client.HTTPConnection(HOST, PORT, timeout=10); c.request("GET", "/auth/
 loc, sc = r.getheader("Location") or "", (r.msg.get_all("Set-Cookie") or [""])[0]
 q = urllib.parse.parse_qs(urllib.parse.urlparse(loc).query)
 check("Google sign-in starts at Google with PKCE, state and the exact callback",
-      loc.startswith("https://accounts.google.com/o/oauth2/v2/auth?") and q.get("code_challenge_method") == ["S256"] and q.get("scope") == ["openid"]
+      loc.startswith("https://accounts.google.com/o/oauth2/v2/auth?") and q.get("code_challenge_method") == ["S256"] and q.get("scope") == ["openid email"]
       and q.get("redirect_uri") == [ORIGIN + "/auth/google/callback"] and q.get("state"))
 check("the sign-in state is also kept in this browser", sc.startswith("__Host-oauth=" + q["state"][0]) and "HttpOnly" in sc)
 s, loc2, _ = carol.req("GET", "/auth/google/callback?state=" + q["state"][0] + "&code=x")
@@ -239,6 +239,48 @@ c = http.client.HTTPConnection(HOST, PORT, timeout=10); c.request("GET", "/image
 check("a missing clip is 404", r4.status == 404)
 c = http.client.HTTPConnection(HOST, PORT, timeout=10); c.request("GET", "/images/pw084-reaction-cycle.mp4", headers={"Range": "bytes=5-3"}); r5 = c.getresponse(); r5.read()
 check("a backwards range gets the whole clip", r5.status == 200)
+
+# --- the same verified email opens the same account (owner, 20 December 2026) ---
+ann = Person(); s, loc, _ = ann.signin("ann-google", email="Ann@Example.com")
+check("first sign-in with an email makes a new account", loc == "/account?welcome=1")
+ann.req("POST", "/account/name", {"name": "Ann"})
+ann2 = Person(); s, loc, _ = ann2.signin("ann-discord", email=" ann@example.COM ")
+check("another sign-in with the same email opens that account", loc == "/?n=joined" and ann2.cookie)
+_, _, t = ann2.req("GET", "/account")
+check("it is Ann's account, with both sign-ins", 'value="Ann"' in t and t.count("<li>Test account</li>") == 2)
+_, _, t = ann2.req("GET", "/?n=joined")
+check("the person is told why", "same verified email" in t)
+nomail = Person(); s, loc, _ = nomail.signin("ann-facebook")
+check("a sign-in without a verified email makes its own account", loc == "/account?welcome=1")
+kim1 = Person(); kim1.signin("kim-one"); kim1.req("POST", "/account/name", {"name": "Kim"})
+kim2 = Person(); kim2.signin("kim-two"); kim2.req("POST", "/account/name", {"name": "Kim Two"})
+kim2.signin("kim-two", email="kim@example.com")
+s, loc, _ = kim1.signin("kim-one", email="kim@example.com")
+check("two old accounts with the same email join, into the older", loc == "/?n=joined")
+again = Person(); s, loc, _ = again.signin("kim-two")
+_, _, t = again.req("GET", "/account")
+check("the newer account's sign-in now opens the older account", loc == "/" and 'value="Kim"' in t)
+s, loc, _ = kim2.req("GET", "/account")
+check("the merged account's old session ends", s == 303 and loc == "/signin")
+_, _, t = anon.req("GET", "/signin")
+check("sign-in text about shared emails", "If your accounts share a verified email, they open the same board account. The board never stores your email address." in t)
+_, _, t = anon.req("GET", "/privacy")
+check("privacy text about the email code", "A scrambled code of your email address" in t and "never stores or shows your email address" in t and "scrambled sign-in and email codes" in t and "It never receives your email address" not in t)
+# a closed account's email can't come back through another sign-in
+mo = Person(); mo.signin("mo-google", email="mo@example.com"); mo.req("POST", "/account/name", {"name": "Mo"})
+mo.req("POST", "/ideas", {"title": "Mo idea", "body": "Something that breaks the rules."})
+_, _, t = owner.req("GET", "/admin")
+mid = re.search(r'<input type="hidden" name="idea" value="(\d+)"><input type="hidden" name="seen" value="Mo">', t).group(1)
+owner.req("POST", "/admin/close", {"idea": mid, "sure": "yes"})
+back = Person(); s, loc, _ = back.signin("mo-discord", email="MO@example.com")
+check("a closed account's email can't sign up again with another service", loc == "/?n=closed" and back.cookie is None)
+
+# --- "admin" in a name only for the owner's accounts ---
+for bad in ["Pond Admin", "PondAdmin", "ADMIN", "Adm1n", "4dmin", "a.d.m.i.n", "Ádmín", "аdmin", "SuperAdministrator"]:
+    s, _, _ = gina.req("POST", "/account/name", {"name": bad})
+    check(f"other people can't be called {bad!r}", s == 400)
+s, loc, _ = owner.req("POST", "/account/name", {"name": "PondAdmin"})
+check("the owner can use an admin name", loc == "/?n=name")
 
 s, _, _ = anon.req("GET", "/privacy")
 check("privacy page", s == 200)

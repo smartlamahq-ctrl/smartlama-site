@@ -15,7 +15,7 @@ Unlike the front page, this is a small Worker with a D1 database (Workers Free a
 
 ## What it keeps
 
-No email address, real name, picture or provider account ID. Each sign-in is stored as `HMAC-SHA256(HASH_KEY, provider:account ID)`. Sessions are stored as an HMAC of the cookie value. The privacy page (`/privacy`) says this in plain words; the owner approves its wording.
+No email address, real name, picture or provider account ID. Each sign-in is stored as `HMAC-SHA256(HASH_KEY, provider:account ID)`. A verified email is read during sign-in only to store `HMAC-SHA256(HASH_KEY, "email:" + lower-cased address)` in `emails`: the same verified email opens the same account (owner, 20 December 2026, 20:37); the address is never stored or logged. Verified means: Google `email_verified`, Discord `verified`, Facebook (confirmed only), Microsoft personal accounts only. Two accounts that turn out to share an email merge into the older one. Sessions are stored as an HMAC of the cookie value. The privacy page (`/privacy`) says this in plain words; the owner approves its wording.
 
 ## Settings
 
@@ -32,10 +32,10 @@ Before the providers: the consent screens must show only the brand (Smart Lama, 
 
 | Provider | Where | Scope asked |
 | --- | --- | --- |
-| Google | Google Cloud console → APIs & Services → Credentials → OAuth client ID (Web application); consent screen with the app name, the brand support email and the privacy page, published ("In production"; with only `openid` no verification is needed) | `openid` |
-| Microsoft | Microsoft Entra admin centre → App registrations; supported accounts: any organisation and personal Microsoft accounts; the redirect address under the **Web** platform; a client secret under Certificates & secrets | `openid` |
-| Discord | Discord Developer Portal → Applications → OAuth2 | `identify` |
-| Facebook | Meta for Developers → Create app → Facebook Login; Valid OAuth Redirect URIs; Privacy Policy URL and Data Deletion Instructions URL `https://community.smartlama.app/privacy#delete`; the app must be Live for the public | `public_profile` |
+| Google | Google Cloud console → APIs & Services → Credentials → OAuth client ID (Web application); consent screen with the app name, the brand support email and the privacy page, published ("In production"; `openid email` are basic scopes, no verification needed) | `openid email` |
+| Microsoft | Microsoft Entra admin centre → App registrations; supported accounts: any organisation and personal Microsoft accounts; the redirect address under the **Web** platform; a client secret under Certificates & secrets | `openid email` |
+| Discord | Discord Developer Portal → Applications → OAuth2 | `identify email` |
+| Facebook | Meta for Developers → Create app → Facebook Login; Valid OAuth Redirect URIs; Privacy Policy URL and Data Deletion Instructions URL `https://community.smartlama.app/privacy#delete`; the app must be Live for the public | `public_profile,email` |
 
 ## Deploy
 

@@ -93,7 +93,7 @@ export function signin({ providers, link, csrf }) {
     : `<a class="button outline" href="/auth/${p.id}/start" rel="nofollow">Continue with ${esc(p.label)}</a>`;
   return `<section class="panel">
 <h1>${link ? "Add another sign-in" : "Sign in"}</h1>
-<p>${link ? "Connect another account, then you can sign in with either one. If that account already has votes here, they join yours (the newer vote counts)." : "Use an account you already have. No new password. The board never receives your email address."}</p>
+<p>${link ? "Connect another account, then you can sign in with either one. If that account already has votes here, they join yours (the newer vote counts)." : "Use an account you already have. No new password. If your accounts share a verified email, they open the same board account. The board never stores your email address."}</p>
 ${providers.length ? `<ul class="providers">${providers.map(p => `<li>${button(p)}</li>`).join("")}</ul>` : `<p>${link ? "All sign-ins are already connected." : "Sign-in isn't open yet. Please come back soon."}</p>`}
 <p class="hint">By signing in, you agree to the <a href="/privacy">Privacy notice</a> and the <a href="/rules">Community rules</a>. You must be at least 13, or older if your country says so.</p>
 ${link ? '<p class="back"><a href="/account">Back to your account</a></p>' : ""}
@@ -172,12 +172,13 @@ export function privacy() {
 <ul>
 <li><strong>Your display name</strong>, which you choose. It shows on ideas of yours that Smart Lama has approved; an approved idea keeps the name you had when it was approved.</li>
 <li><strong>A scrambled code for each sign-in</strong> you use (Google, Microsoft, Discord or Facebook), made from that account's ID with a secret key. Without the board's secret key it can't be read back as your account ID, but it lets the board recognise you next time. If you add more than one sign-in, the board knows they belong to one person.</li>
+<li><strong>A scrambled code of your email address</strong>, made the same way with the secret key. It lets Google, Microsoft, Discord and Facebook sign-ins with the same verified email open one account. The address itself is never stored.</li>
 <li><strong>Your ideas and your votes</strong>, and when you joined, voted or sent an idea. Ideas Smart Lama doesn't show stay with your account until you delete it. Vote totals are public; who voted what is not shown to anyone.</li>
 <li><strong>One cookie</strong> that keeps you signed in for up to 30 days. It is needed for signing in, so there is no cookie banner. No ads, no tracking, no analytics.</li>
 </ul>
 
 <h2 id="signin">Signing in</h2>
-<p>To sign you in, the board asks each provider for the smallest permission it offers. Some sign-in screens say the board may receive more (Facebook: your name and profile picture; Discord: your username and avatar). The board reads only your account ID and keeps none of the rest. It never receives your email address.</p>
+<p>To sign you in, the board asks each service for your account ID and your email address. Some sign-in screens say the board may receive more (Facebook: your name and profile picture; Discord: your username and avatar); the board keeps none of that. It uses the email only to make its scrambled code, and joins accounts only when the service says the email is verified. It never stores or shows your email address.</p>
 
 <h2 id="why">Why</h2>
 <p>Only to run the board: sign you in, keep one vote per person, show ideas you send, and stop spam and abuse. Nothing is sold or used for advertising. For people in the EU or UK, the legal basis is providing the board you asked to use (GDPR article 6(1)(b)) and, for stopping abuse, Smart Lama's legitimate interest in keeping the board safe (article 6(1)(f)).</p>
@@ -189,7 +190,7 @@ export function privacy() {
 <p>Until you delete your account. Deleted data leaves the database at once, and the database's restore copies within 30 days. Cloudflare keeps short technical logs for a few days.</p>
 
 <h2 id="ideas">Sharing ideas</h2>
-<p>Ideas show publicly with your display name once Smart Lama approves them. What you may post, and how Smart Lama may use your ideas, is in the <a href="/rules">Community rules</a>. If we close an account for breaking the community rules, we keep its scrambled sign-in codes so it can't sign up again.</p>
+<p>Ideas show publicly with your display name once Smart Lama approves them. What you may post, and how Smart Lama may use your ideas, is in the <a href="/rules">Community rules</a>. If we close an account for breaking the community rules, we keep its scrambled sign-in and email codes so it can't sign up again.</p>
 
 <h2 id="rights">Your choices and rights</h2>
 <p>On your account page you can change your name, add sign-ins, sign out, or delete your account. You can also ask for a copy of your data, a correction, removal of an idea of yours from the board, or object to its use, by writing to the address below. We may ask you to sign in to confirm it's you. You may also complain to your local data protection authority.</p>
