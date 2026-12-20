@@ -347,7 +347,11 @@ check("suggestion box at the top, mail subject starts with Suggestion box",
       '<p class="suggest"><!--email_off--><a href="mailto:hello@smartlama.app?subject=Suggestion%20box%3A%20' in t and t.index('class="suggest"') < t.index("<main"))
 check("contact email in the footer, wrapped for Cloudflare",
       re.search(r'<footer class="foot">.*Contact: <!--email_off--><a href="mailto:hello@smartlama.app">hello@smartlama.app</a><!--/email_off-->.*</footer>', t, re.S) is not None)
-check("every address is wrapped in email_off", all("<!--email_off-->" in seg.rsplit("<a", 1)[0][-20:] for seg in t.split("mailto:")[:-1]))
+for page in ["/", "/rules", "/privacy", "/account"]:
+    _, _, pt = owner.req("GET", page)
+    check(f"every address on {page} is inside email_off", pt.count("hello@smartlama.app") > 0 and all(
+        part.count("<!--email_off-->") == part.count("<!--/email_off-->") + 1 for part in re.split(r"<!--/email_off-->", pt)[:-1])
+        and "hello@smartlama.app" not in re.sub(r"<!--email_off-->.*?<!--/email_off-->", "", pt, flags=re.S))
 
 s, _, _ = anon.req("GET", "/privacy")
 check("privacy page", s == 200)
