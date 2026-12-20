@@ -96,6 +96,16 @@ async function turnstileOk(env, form, req) {
   return r.ok && (await r.json()).success === true;
 }
 
+// Deleting an account: name, sign-ins, sessions, votes and ideas not on the board go; ideas on the board stay, nameless.
+const deleteAccount = (env, id) => [
+  env.DB.prepare("UPDATE ideas SET user_id = NULL, author = NULL WHERE user_id = ? AND status = 'approved'").bind(id),
+  env.DB.prepare("DELETE FROM ideas WHERE user_id = ?").bind(id),
+  env.DB.prepare("DELETE FROM votes WHERE user_id = ?").bind(id),
+  env.DB.prepare("DELETE FROM identities WHERE user_id = ?").bind(id),
+  env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id),
+  env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id),
+];
+
 // Moves everything of user `from` into user `into` (linking a sign-in that already had its own board account).
 async function mergeUsers(env, from, into) {
   if (from === into) return;
@@ -134,6 +144,8 @@ const NOTICES = {
   check: "Please try again: the check that you are a person didn't pass.",
   slow: "That was a lot at once. Please wait a minute and try again.",
   changed: "The person changed their name after you opened this page. Please check the idea again.",
+  closed: "This account was closed for breaking the community rules, so it can't sign in.",
+  "account-closed": "The account is closed.",
 };
 // The test sign-in: local runs only (DEV_LOGIN in .dev.vars, which is never uploaded), never on an https site.
 const devLogin = (env, url) => env.DEV_LOGIN === "1" && url.hostname === "localhost" && !String(env.SITE_ORIGIN).startsWith("https:");
@@ -150,7 +162,8 @@ async function handle(req, env) {
   }
 
   if (path === "/" && method === "GET") return boardPage(req, env, user, notice);
-  if (path === "/privacy" && method === "GET") return html(V.page({ title: "Privacy and board rules", user, body: V.privacy() }));
+  if (path === "/privacy" && method === "GET") return html(V.page({ title: "Privacy", user, body: V.privacy() }));
+  if (path === "/rules" && method === "GET") return html(V.page({ title: "Community rules", user, body: V.rules() }));
 
   // Signed out, this page signs in. Signed in, it adds another sign-in (a POST with the form token).
   if (path === "/signin" && method === "GET") {
@@ -203,6 +216,8 @@ async function handle(req, env) {
       return redirect("/?n=failed", [clearState]);
     }
     const subject = await hmac(env, name + ":" + id);
+    if (await env.DB.prepare("SELECT 1 FROM closed_signins WHERE provider = ? AND subject = ?").bind(name, subject).first())
+      return redirect("/?n=closed", [clearState]);
     const findOwner = () => env.DB.prepare("SELECT user_id FROM identities WHERE provider = ? AND subject = ?").bind(name, subject).first();
     let found = await findOwner();
     if (linkUser) {
@@ -226,7 +241,7 @@ async function handle(req, env) {
   }
 
   // Everything below needs a signed-in person.
-  const SIGNED_IN = ["/account", "/account/name", "/account/delete", "/signout", "/vote", "/ideas", "/admin", "/admin/decide"];
+  const SIGNED_IN = ["/account", "/account/name", "/account/delete", "/signout", "/vote", "/ideas", "/admin", "/admin/decide", "/admin/close"];
   if (!SIGNED_IN.includes(path)) return notFound(user);
   if (!user) return redirect("/signin");
 
@@ -254,14 +269,7 @@ async function handle(req, env) {
 
   if (path === "/account/delete" && method === "POST") {
     if ((await req.formData()).get("sure") !== "yes") return redirect("/account");
-    await env.DB.batch([
-      env.DB.prepare("UPDATE ideas SET user_id = NULL, author = NULL WHERE user_id = ? AND status = 'approved'").bind(user.id),
-      env.DB.prepare("DELETE FROM ideas WHERE user_id = ?").bind(user.id),
-      env.DB.prepare("DELETE FROM votes WHERE user_id = ?").bind(user.id),
-      env.DB.prepare("DELETE FROM identities WHERE user_id = ?").bind(user.id),
-      env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id),
-      env.DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id),
-    ]);
+    await env.DB.batch(deleteAccount(env, user.id));
     return redirect("/?n=deleted", [cookie(COOKIE, "", 0)]);
   }
 
@@ -320,6 +328,20 @@ async function handle(req, env) {
       }
     } else if (to === "rejected") await env.DB.prepare("UPDATE ideas SET status = 'rejected', decided_at = ? WHERE id = ?").bind(now(), idea).run();
     return redirect("/admin");
+  }
+
+  // Closing an account for breaking the community rules: its sign-in codes are kept so it can't sign up again, then
+  // the account is deleted as if the person had deleted it. The owner can't close their own account here.
+  if (path === "/admin/close" && method === "POST") {
+    const form = await req.formData();
+    const idea = intOf(form.get("idea"));
+    const row = idea && form.get("sure") === "yes" && (await env.DB.prepare("SELECT user_id FROM ideas WHERE id = ?").bind(idea).first());
+    if (!row?.user_id || row.user_id === user.id) return redirect("/admin");
+    const done = await env.DB.batch([
+      env.DB.prepare("INSERT OR IGNORE INTO closed_signins (provider, subject, closed_at) SELECT provider, subject, ? FROM identities WHERE user_id = ?").bind(now(), row.user_id),
+      ...deleteAccount(env, row.user_id),
+    ]);
+    return redirect(done.at(-1).meta.changes ? "/admin?n=account-closed" : "/admin?n=changed");
   }
 
   return notFound(user);
