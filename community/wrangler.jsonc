@@ -9,7 +9,7 @@
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": false },
   "d1_databases": [
-    { "binding": "DB", "database_name": "smartlama-community", "database_id": "SET_AT_FIRST_DEPLOY" }
+    { "binding": "DB", "database_name": "smartlama-community", "database_id": "88412dba-4001-45c5-9eb8-f6c050e9e232" }
   ],
   "vars": {
     "SITE_ORIGIN": "https://community.smartlama.app",
