@@ -23,6 +23,8 @@
   },
   // Free Workers rate limiting: 30 requests a minute per address for sign-in starts and for form posts.
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "6001", "simple": { "limit": 30, "period": 60 } }],
+  // Worker logs, as set on the live Worker since the first deploy.
+  "observability": { "enabled": true },
   "workers_dev": false,
   "preview_urls": false
 }
