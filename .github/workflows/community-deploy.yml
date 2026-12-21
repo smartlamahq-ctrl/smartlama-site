@@ -31,6 +31,21 @@ jobs:
         env:
           SOURCE: ${{ inputs.source }}
         run: '[[ "$SOURCE" =~ ^[0-9a-f]{40}$ ]] || { echo "source must be a full commit SHA" >&2; exit 1; }'
+      - name: Check the Cloudflare token (RECURRING R13)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          fix="Create the token from the generated link in the Developer Archive INFRASTRUCTURE (Cloudflare tokens) and save it as CLOUDFLARE_API_TOKEN in the environment community."
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::No CLOUDFLARE_API_TOKEN. $fix"; exit 1; }
+          [ -n "$ACCOUNT" ] || { echo "::error::No CLOUDFLARE_ACCOUNT_ID variable."; exit 1; }
+          api() { curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/$1"; }
+          bad=0
+          [ "$(api tokens/verify)" = 200 ] || { echo "::error::Token not active for this account."; bad=1; }
+          [ "$(api workers/scripts/smartlama-community/settings)" = 200 ] || { echo "::error::Token cannot reach the Worker (Workers Scripts permission missing)."; bad=1; }
+          [ "$(api d1/database/88412dba-4001-45c5-9eb8-f6c050e9e232)" = 200 ] || { echo "::error::Token cannot reach the D1 database (D1 permission missing)."; bad=1; }
+          [ $bad = 0 ] || { echo "::error::$fix"; exit 1; }
+          echo "Cloudflare token: active, reaches the Worker and the database (edit rights are proven by the deploy itself)."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.source }}
