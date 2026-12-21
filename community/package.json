@@ -1,0 +1,8 @@
+{
+  "name": "smartlama-community",
+  "private": true,
+  "description": "Pond Weather community board (community.smartlama.app). Only the deploy tool is listed; the Worker has no dependencies.",
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

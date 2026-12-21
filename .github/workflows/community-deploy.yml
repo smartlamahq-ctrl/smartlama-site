@@ -1,0 +1,95 @@
+# Pond Weather community board (community.smartlama.app, tickets SL-006 and SL-007) deploy, run by hand only,
+# after the owner approves that deployment in chat. Deploys this repository's community/ at an exact commit to the
+# Worker `smartlama-community`: runs the local test first, adds any missing tables to the live database
+# (schema.sql only creates what is missing), then uploads the Worker and its files. Secrets set in the Cloudflare
+# dashboard stay as they are. The address is attached through the Cloudflare API, never by this deploy.
+# The Cloudflare token lives only in the protected environment `community` (deploys from main only).
+name: Community board deploy
+run-name: deploy community ${{ inputs.source }}
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Full commit SHA of main to deploy
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: smartlama-community
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: community
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      WRANGLER_HIDE_BANNER: "true"
+    steps:
+      - name: Check the input
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: '[[ "$SOURCE" =~ ^[0-9a-f]{40}$ ]] || { echo "source must be a full commit SHA" >&2; exit 1; }'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.source }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the source
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: |
+          set -euo pipefail
+          [[ $(git rev-parse HEAD) == "$SOURCE" ]] || { echo 'checkout does not match the source' >&2; exit 1; }
+          git merge-base --is-ancestor "$SOURCE" origin/main || { echo 'the source must be a commit on main' >&2; exit 1; }
+          cd community
+          jq -e . > /dev/null <<< "$(sed 's#^ *//.*##' wrangler.jsonc)" || { echo 'wrangler.jsonc is not valid' >&2; exit 1; }
+          grep -q '"name": "smartlama-community"' wrangler.jsonc || { echo 'unexpected Worker name' >&2; exit 1; }
+          ! grep -q 'DEV_LOGIN' wrangler.jsonc || { echo 'the test sign-in must never reach the live board' >&2; exit 1; }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.22.3
+      - name: Install wrangler from the lockfile
+        working-directory: community
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Local test (fresh local database, no secrets)
+        working-directory: community
+        run: |
+          set -euo pipefail
+          W="$PWD/node_modules/.bin/wrangler"
+          python3 test/devvars.py
+          sh test/reset.sh "$W"
+          "$W" dev --port 8787 > "$RUNNER_TEMP/dev.log" 2>&1 &
+          dev=$!
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8787/ && break; sleep 2; done
+          python3 test/smoke.py | tail -n 5 || { tail -n 30 "$RUNNER_TEMP/dev.log"; exit 1; }
+          kill "$dev" || true
+          rm -f .dev.vars
+      - name: Dry run
+        working-directory: community
+        run: node_modules/.bin/wrangler deploy --dry-run --outdir "$RUNNER_TEMP/dry-run"
+      - name: Add missing tables to the live database
+        working-directory: community
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node_modules/.bin/wrangler d1 execute smartlama-community --remote --file=schema.sql
+      - name: Deploy
+        working-directory: community
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          SOURCE: ${{ inputs.source }}
+        run: |
+          set -o pipefail
+          node_modules/.bin/wrangler deploy --message "community $SOURCE (run $GITHUB_RUN_ID)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Check the live board
+        run: |
+          set -euo pipefail
+          sleep 5
+          curl -sf https://community.smartlama.app/ | grep -q 'class="suggest"' || { echo 'the board page did not load as expected' >&2; exit 1; }
+          curl -sf -o /dev/null https://community.smartlama.app/privacy
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Range: bytes=0-9' https://community.smartlama.app/images/pw084-reaction-cycle.mp4)
+          [[ $code == 206 ]] || { echo "clip answered $code, expected 206" >&2; exit 1; }
+          echo 'Live board checked' | tee -a "$GITHUB_STEP_SUMMARY"
