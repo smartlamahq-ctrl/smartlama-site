@@ -25,3 +25,9 @@ jobs:
             echo "::error::public/ references pond-hop-frog (the Pond Hop mini-game frog). Use the weather-scene frog from scripts/pond-artwork.mjs."
             exit 1
           fi
+      - name: No analytics or tracking scripts (owner, 21 December 2026, "no more analytics")
+        run: |
+          if grep -rIl -i -E "cloudflareinsights|google-analytics|googletagmanager|gtag\\(|plausible\\.io|umami|matomo|posthog" public community/public community/src; then
+            echo "::error::An analytics or tracking script was found. SmartLama sites use no analytics (front page: Private by default)."
+            exit 1
+          fi
