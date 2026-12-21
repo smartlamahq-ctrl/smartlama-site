@@ -1,0 +1,27 @@
+name: site checks
+
+# Front page rules that a script can verify (Developer Archive RECURRING R14 and the README).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Asset version tags are current
+        run: node scripts/stamp-assets.mjs --check
+      - name: The mascot is the weather-scene frog, never the Pond Hop frog (R14, SL-001)
+        run: |
+          if grep -rIl "pond-hop-frog" public; then
+            echo "::error::public/ references pond-hop-frog (the Pond Hop mini-game frog). Use the weather-scene frog from scripts/pond-artwork.mjs."
+            exit 1
+          fi
