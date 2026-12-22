@@ -112,8 +112,6 @@ p:last-child { margin-bottom: 0; }
 }
 .primary { background: var(--ink); color: #fff; margin-top: .4rem; font-size: 1.05rem; }
 .primary:hover { background: var(--ink-hover); color: #fff; }
-.outline { border: 2px solid var(--ink); color: var(--ink); }
-.outline:hover { background: var(--ink); color: #fff; }
 .coffee { background: var(--coffee); color: #fff; flex: none; }
 .coffee:hover { background: var(--coffee-hover); color: #fff; }
 .button:active { transform: translateY(1px); }
