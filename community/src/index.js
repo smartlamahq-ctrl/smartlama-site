@@ -20,7 +20,7 @@ const starterName = () => "Pond friend " + (1000 + Math.floor(Math.random() * 90
 const nameKey = t => fold(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").replace(/[\s._-]+/g, "");
 
 const SECURITY = {
-  "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'self'; script-src https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; media-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; media-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "same-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",

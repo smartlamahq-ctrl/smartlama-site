@@ -144,6 +144,16 @@ for path in ("/", "/rules", "/privacy", "/signin"):
 s, _, _ = anon.req("GET", "/images/avatar-96.webp")
 check("the header picture is served", s == 200)
 
+# --- the clip's play and pause button (SL-012) ---
+r = http.client.HTTPConnection(HOST, PORT, timeout=10); r.request("GET", "/"); res = r.getresponse(); home = res.read().decode()
+check("the board loads its clip script, and the security rule allows only our own and Turnstile",
+      '<script src="/clip.js?v=1" defer></script>' in home
+      and "script-src 'self' https://challenges.cloudflare.com;" in res.getheader("Content-Security-Policy", ""))
+r = http.client.HTTPConnection(HOST, PORT, timeout=10); r.request("GET", "/clip.js"); res = r.getresponse(); res.read()
+check("the clip script is served as a script", res.status == 200 and "javascript" in res.getheader("Content-Type", ""))
+_, _, t = anon.req("GET", "/rules")
+check("pages without a clip load no script of ours", "clip.js" not in t)
+
 # --- protections added after review ---
 s, _, _ = anon.req("GET", "/images/moon-phases.png")
 check("the idea's pictures are served", s == 200)
@@ -233,8 +243,8 @@ check("other people's account pages have no dashboard", "Admin dashboard" not in
 _, _, t = owner.req("GET", "/account?welcome=1")
 check("no dashboard on the welcome page", "Admin dashboard" not in t)
 _, _, t = anon.req("GET", "/")
-check("the 2.5D idea shows the side-by-side and a clip that waits for play",
-      "A 2.5D frog for sunny days" in t and 'src="/images/pw084-today-vs-concept.webp"' in t
+check("the 2.5D idea shows the side-by-side and a silent looping clip with controls until the script runs",
+      "A 2.5D frog" in t and "for sunny days" not in t and 'src="/images/pw084-today-vs-concept.webp"' in t
       and '<video controls muted playsinline loop preload="none" poster="/images/pw084-cycle-poster.webp"' in t and "autoplay" not in t)
 c = http.client.HTTPConnection(HOST, PORT, timeout=10); c.request("GET", "/images/pw084-reaction-cycle.mp4", headers={"Range": "bytes=0-99"}); r = c.getresponse(); r.read()
 check("the clip is served in parts (iPhone needs this)", r.status == 206 and r.getheader("Content-Type", "").startswith("video/mp4") and r.getheader("Content-Range", "").startswith("bytes 0-99/"))

@@ -11,6 +11,15 @@ a:hover { color: var(--leaf); }
 :focus-visible { outline: 3px solid var(--leaf); outline-offset: 3px; border-radius: 6px; }
 img, video { display: block; width: 100%; height: auto; border-radius: 14px; margin: .75rem 0; }
 video { max-width: 366px; margin-inline: auto; background: #dfe9dc; }
+/* SL-012: the pause button under public/clip.js, drawn as on smartlama.app. Beside the clip; below it on narrow screens. */
+.clip { position: relative; }
+.clip-button {
+  position: absolute; inset-inline-end: .25rem; bottom: .25rem; width: 44px; height: 44px; min-height: 0; padding: 0; box-sizing: border-box;
+  display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: #fff; cursor: pointer;
+}
+.clip-button::after { content: ""; width: 4px; height: 14px; border-inline: 4px solid var(--ink); }
+.clip-button.paused::after { width: 0; height: 0; border-inline: 0; border-block: 8px solid transparent; border-left: 13px solid var(--ink); margin-left: 3px; }
+@media (max-width: 600px) { .clip-button { position: static; margin-inline-start: auto; } }
 
 .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: 760px; margin: 0 auto; padding: 1rem 1.25rem; }
 .brand { font-weight: 800; text-decoration: none; white-space: nowrap; }
