@@ -150,3 +150,38 @@ p:last-child { margin-bottom: 0; }
 /* Link to the Pond Weather community board (SL-006) */
 .community-link { margin: 1rem 0 0; color: var(--ink-soft); }
 .community-link a { font-weight: 700; }
+
+/* SL-010: the app preview on the Pond Weather card. Night sweeps down over the day screen and lifts again,
+   CSS only (the site runs no scripts). The button pauses it (WCAG 2.2.2); reduced motion shows the day screen. */
+.feature-art.preview { position: relative; aspect-ratio: auto; place-items: center; padding: 1.25rem; }
+.feature-art .phone {
+  position: relative; width: min(250px, 100% - 3.5rem); border: 5px solid var(--ink); border-radius: 30px; overflow: hidden; line-height: 0;
+}
+.feature-art .phone img { width: 100%; height: auto; }
+.feature-art .phone img.night {
+  position: absolute; inset: 0;
+  -webkit-mask: linear-gradient(#000 45%, transparent 55%) 0 100% / 100% 230% no-repeat;
+  mask: linear-gradient(#000 45%, transparent 55%) 0 100% / 100% 230% no-repeat;
+  animation: nightfall 16s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+@keyframes nightfall {
+  0%, 37.5%, 100% { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
+  50%, 87.5% { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pause-box { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pause-button {
+  position: absolute; inset-inline-end: .25rem; bottom: .25rem; width: 44px; height: 44px; box-sizing: border-box;
+  display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: #fff; cursor: pointer;
+}
+.pause-button::after { content: ""; width: 4px; height: 14px; border-inline: 4px solid var(--ink); }
+.pause-box:checked ~ .pause-button::after { width: 0; height: 0; border-inline: 0; border-block: 8px solid transparent; border-inline-start: 13px solid var(--ink); margin-inline-start: 3px; }
+.pause-box:focus-visible ~ .pause-button { outline: 3px solid var(--leaf); outline-offset: 3px; }
+.pause-box:checked ~ .phone img.night { animation-play-state: paused; }
+/* On small screens the picture sits above the title, so it stays narrower. */
+@media (max-width: 820px) {
+  .feature-art .phone { width: min(200px, 100% - 3.5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feature-art .phone img.night, .pause-box, .pause-button { display: none; }
+}
