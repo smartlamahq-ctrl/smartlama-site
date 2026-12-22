@@ -136,6 +136,14 @@ check("deleted person's approved idea stays without the name", "Rain sounds" in 
 check("deleted person's votes gone", has(t.split('id="idea-' + idea + '"')[1].split("</article>")[0], "Neutral", 0))
 
 
+# --- a visible way back to the main page (SL-011) ---
+for path in ("/", "/rules", "/privacy", "/signin"):
+    _, _, t = anon.req("GET", path)
+    check("the header links home and the page links to the ideas: " + path,
+          'class="home" href="https://smartlama.app/"' in t and (path == "/" or "Back to the ideas" in t))
+s, _, _ = anon.req("GET", "/images/avatar-96.webp")
+check("the header picture is served", s == 200)
+
 # --- protections added after review ---
 s, _, _ = anon.req("GET", "/images/moon-phases.png")
 check("the idea's pictures are served", s == 200)

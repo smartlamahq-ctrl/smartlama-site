@@ -20,15 +20,16 @@ export function page({ title, user, body, notice, turnstile }) {
 <title>${esc(title)} · Pond Weather community</title>
 <meta name="description" content="Ideas for Pond Weather: share yours and vote on others.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css?v=3">
+<link rel="stylesheet" href="/style.css?v=4">
 ${turnstile ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 <p class="suggest">${mail(SUGGEST, '<span class="box" aria-hidden="true">📮</span> <strong>Suggestion box</strong><span class="more">: drop us a note by email, no sign-in needed</span>')}</p>
 <header class="top">
-  <a class="brand" href="/">Pond Weather community</a>
+  <a class="home" href="https://smartlama.app/" aria-label="Smart Lama home"><img src="/images/avatar-96.webp" width="36" height="36" alt="">Smart Lama</a>
   <nav>${user ? `<a href="/account">Account</a>` : `<a href="/signin">Sign in</a>`}</nav>
+  <p class="board"><a class="brand" href="/">Pond Weather community</a></p>
 </header>
 <main id="main" tabindex="-1">
 ${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ""}
@@ -104,7 +105,7 @@ export function signin({ providers, link, csrf }) {
 <p>${link ? "Connect another account, then you can sign in with either one. If that account already has votes here, they join yours (the newer vote counts)." : "Use an account you already have. No new password. If your accounts share a verified email, they open the same board account. The board never stores your email address."}</p>
 ${providers.length ? `<ul class="providers">${providers.map(p => `<li>${button(p)}</li>`).join("")}</ul>` : `<p>${link ? "All sign-ins are already connected." : "Sign-in isn't open yet. Please come back soon."}</p>`}
 <p class="hint">By signing in, you agree to the <a href="/privacy">Privacy notice</a> and the <a href="/rules">Community rules</a>. You must be at least 13, or older if your country says so.</p>
-${link ? '<p class="back"><a href="/account">Back to your account</a></p>' : ""}
+${link ? '<p class="back"><a href="/account">Back to your account</a></p>' : '<p class="back"><a href="/">Back to the ideas</a></p>'}
 </section>`;
 }
 
@@ -224,6 +225,7 @@ export function privacy() {
 <h2 id="contact">Questions</h2>
 <p>${mail("mailto:" + CONTACT, CONTACT)}</p>
 <p class="hint">Last updated: 20 December 2026</p>
+<p class="back"><a href="/">Back to the ideas</a></p>
 </section>`;
 }
 
@@ -245,6 +247,7 @@ export function rules() {
 <h2 id="ideas">Your ideas</h2>
 <p>Sharing an idea is a gift to Pond Weather. It isn't confidential, and Smart Lama may use it, change it or build it into Pond Weather or other Smart Lama apps, without payment or credit. We may already be working on something similar. The same goes for ideas you send to the suggestion box.</p>
 <p class="hint">Last updated: 20 December 2026 · <a href="/privacy">Privacy</a></p>
+<p class="back"><a href="/">Back to the ideas</a></p>
 </section>`;
 }
 
