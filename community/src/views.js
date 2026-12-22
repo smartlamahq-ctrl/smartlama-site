@@ -20,8 +20,9 @@ export function page({ title, user, body, notice, turnstile }) {
 <title>${esc(title)} · Pond Weather community</title>
 <meta name="description" content="Ideas for Pond Weather: share yours and vote on others.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css?v=4">
+<link rel="stylesheet" href="/style.css?v=5">
 ${turnstile ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ""}
+${body.includes("<video ") ? '<script src="/clip.js?v=1" defer></script>' : ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -60,7 +61,7 @@ function counts(idea) {
 // An idea's pictures: still images, or a short clip that plays only when the person presses play (no autoplay, no sound).
 const size = i => i.w ? ` width="${Number(i.w)}" height="${Number(i.h)}"` : "";
 const media = i => i.video
-  ? `<video controls muted playsinline loop preload="none" poster="${esc(i.poster)}"${size(i)} aria-label="${esc(i.alt)}"><source src="${esc(i.video)}" type="video/mp4"></video>`
+  ? `<div class="clip"><video controls muted playsinline loop preload="none" poster="${esc(i.poster)}"${size(i)} aria-label="${esc(i.alt)}"><source src="${esc(i.video)}" type="video/mp4"></video></div>`
   : `<img src="${esc(i.src)}" alt="${esc(i.alt)}"${size(i)} loading="lazy">`;
 
 function ideaCard(idea, user, mine, csrf) {

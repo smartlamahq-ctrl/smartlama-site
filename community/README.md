@@ -10,7 +10,7 @@ Unlike the front page, this is a small Worker with a D1 database (Workers Free a
 | `src/providers.js` | The four sign-in providers (OAuth 2.0 / OpenID Connect) |
 | `src/views.js` | The pages; everything from people is escaped |
 | `schema.sql`, `seed.sql` | Database tables; the first idea (moon phases, Developer Archive PW-083.4) |
-| `public/` | Stylesheet, icon, the idea's pictures (no home place in them) |
+| `public/` | Stylesheet, icon, the idea's pictures (no home place in them), `clip.js` (play and pause button for clips, SL-012) |
 | `test/smoke.py`, `test/reset.sh` | Local end-to-end test with a test sign-in that works on `localhost` only |
 
 ## What it keeps

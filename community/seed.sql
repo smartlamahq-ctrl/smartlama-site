@@ -11,8 +11,8 @@ WHERE NOT EXISTS (SELECT 1 FROM ideas WHERE title = 'Moon phases on the night we
 -- reaction cycle (owner, 20 December 2026, 19:45). Run once.
 INSERT INTO ideas (author, title, body, images, status, created_at, decided_at)
 SELECT 'Smart Lama',
-  'A 2.5D frog for sunny days',
-  'Today Pond Weather''s frog is a flat drawing. The idea: on sunny days, a rounder, softer frog in a deeper scene, with grass, flowers and a fluffy cloud. Tap the frog and it reacts: it puts on sunglasses, tries on a sun hat, or hops for joy. This is concept art only, nothing is built yet. Would you like this?',
+  'A 2.5D frog',
+  'Today Pond Weather''s frog is a flat drawing. The idea: a rounder, softer frog in a deeper scene, with grass, flowers and a fluffy cloud. Tap the frog and it reacts. This is concept art only, nothing is built yet. Would you like this?',
   '[{"src":"/images/pw084-today-vs-concept.webp","w":1016,"h":662,"alt":"Side by side: today''s flat cartoon frog on a sunny day, and the concept: a rounder, softer frog waving in a deeper scene with grass, flowers and a cloud"},{"video":"/images/pw084-reaction-cycle.mp4","poster":"/images/pw084-cycle-poster.webp","w":366,"h":452,"alt":"Short clip without sound: the concept frog puts on sunglasses, then tries on a sun hat, then hops for joy"}]',
   'approved', 1797791400000, 1797791400000
-WHERE NOT EXISTS (SELECT 1 FROM ideas WHERE title = 'A 2.5D frog for sunny days');
+WHERE NOT EXISTS (SELECT 1 FROM ideas WHERE title IN ('A 2.5D frog', 'A 2.5D frog for sunny days'));
