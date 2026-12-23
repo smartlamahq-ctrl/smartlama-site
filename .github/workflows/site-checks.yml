@@ -19,6 +19,8 @@ jobs:
           persist-credentials: false
       - name: Asset version tags are current
         run: node scripts/stamp-assets.mjs --check
+      - name: Privacy texts match shared-facts.json (owner, 23 December 2026)
+        run: node scripts/check-shared-facts.mjs
       - name: The mascot is the weather-scene frog, never the Pond Hop frog (R14, SL-001)
         run: |
           if grep -rIl "pond-hop-frog" public; then

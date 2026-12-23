@@ -1,0 +1,9 @@
+{
+  "about": "Facts that more than one privacy text states. Change a fact here first; the checks then name every text that still says something else. Read by scripts/check-shared-facts.mjs, by the Pond Weather app's deploy and by the monthly mail clean-up.",
+  "contact": "hello@smartlama.app",
+  "mail": {
+    "keepMonths": 12,
+    "keepYearsForRequestsAndReports": 3,
+    "requestAndReportLabels": ["Rights request", "Abuse report"]
+  }
+}
