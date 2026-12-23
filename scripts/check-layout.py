@@ -62,9 +62,17 @@ RULES = """width => {
       bad.push(`on a phone, button "${name(b)}" must be full width (up to 384px) and centred`);
   }
 
-  for (const [q, w, h] of [['.button, .pause-button', 44, 44], ['.topbar nav a, .brand, .footer a', 0, 24]])
+  for (const [q, w, h] of [['.button, .pause-button, .clip-button', 44, 44], ['.topbar nav a, .brand, .footer a', 0, 24]])
     for (const e of all(q))
       if (box(e).width < w - EPS || box(e).height < h - EPS) bad.push(`"${name(e)}" is too small to tap (${Math.round(box(e).width)}x${Math.round(box(e).height)}px)`);
+
+  for (const v of all('.clip video')) {
+    const b = v.parentElement.querySelector('.clip-button'), a = box(v), card = box(v.parentElement);
+    if (!b || !shown(b)) { bad.push('a clip has no play/pause button'); continue; }
+    const c = box(b), gap = c.left - a.right;
+    if (gap < 4 || gap > 16 || Math.abs(c.bottom - a.bottom) > 2) bad.push(`the play/pause button is not beside the clip's bottom right corner (${Math.round(gap)}px away, ${Math.round(c.bottom - a.bottom)}px lower)`);
+    if (Math.abs((a.left - card.left) - (card.right - a.right)) > 2) bad.push('the clip is not centred');
+  }
 
   for (const p of all('.pause-button')) for (const f of all('.feature-art .phone')) {
     const a = box(p), c = box(f);
@@ -83,7 +91,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 RENDER = """
 import { writeFileSync } from 'node:fs';
 const V = await import(process.argv[1]), out = process.argv[2];
-const ideas = [1, 2].map(id => ({ id, title: 'A sample idea with a fairly long title', body: 'Sample text. '.repeat(12), author: 'Pond friend 1234', created_at: 0, good: 12, neutral: 3, bad: 1, images: null }));
+const ideas = [1, 2].map(id => ({ id, title: 'A sample idea with a fairly long title', body: 'Sample text. '.repeat(12), author: 'Pond friend 1234', created_at: 0, good: 12, neutral: 3, bad: 1, images: id === 1 ? JSON.stringify([{ video: '/images/pw084-reaction-cycle.mp4', poster: '/images/pw084-cycle-poster.webp', w: 366, h: 452, alt: 'Sample clip' }]) : null }));
 const user = { id: 1, name: 'Pond friend 1234' };
 const save = (name, options) => writeFileSync(`${out}/${name}.html`, V.page(options));
 save('index', { title: 'Ideas', user: null, body: V.board({ ideas, user: null, mine: {} }) });
