@@ -19,6 +19,8 @@ jobs:
           persist-credentials: false
       - name: Asset version tags are current
         run: node scripts/stamp-assets.mjs --check
+      - name: Every published picture has its source recorded (R20, owner, 23 December 2026)
+        run: node scripts/check-originals.mjs
       - name: Privacy texts match shared-facts.json (owner, 23 December 2026)
         run: node scripts/check-shared-facts.mjs
       - name: Layout holds on phones and desktop (owner, 23 December 2026)
