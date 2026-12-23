@@ -20,7 +20,7 @@ export function page({ title, user, body, notice, turnstile }) {
 <title>${title === "Ideas" ? "" : esc(title) + " · "}Pond Weather ideas</title>
 <meta name="description" content="Ideas for Pond Weather: share yours and vote on others.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css?v=6">
+<link rel="stylesheet" href="/style.css?v=7">
 ${turnstile ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ""}
 ${body.includes("<video ") ? '<script src="/clip.js?v=1" defer></script>' : ""}
 </head>
