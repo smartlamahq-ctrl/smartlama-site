@@ -126,15 +126,33 @@
       "sha256": "e562c0b7dc867eb8"
     },
     "public/images/avatar-300.png": {
-      "from": "this file is the only copy found; no larger original is recorded",
+      "from": "the owner's round llama icon in the Developer Archive, scaled",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/icon/llama-1254.png",
+          "blob": "d217d8449bc6aa93ed7010409da5fe387c861519"
+        }
+      ],
       "sha256": "b76e35dcbe9bebbf"
     },
     "public/images/og-1200x630.jpg": {
-      "from": "this file is the only copy found; no larger original is recorded",
+      "from": "the owner's banner in the Developer Archive, on a plain blue background",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/banner/banner-live-2508x627.png",
+          "blob": "e9de73186de5ebe04ca4e4302811cd6be73309af"
+        }
+      ],
       "sha256": "b118298cdd1b2363"
     },
     "public/images/avatar-96.webp": {
-      "from": "public/images/avatar-300.png, scaled",
+      "from": "the owner's round llama icon in the Developer Archive, scaled",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/icon/llama-1254.png",
+          "blob": "d217d8449bc6aa93ed7010409da5fe387c861519"
+        }
+      ],
       "sha256": "2d35d085fbe3ea5b"
     },
     "public/images/pocket-money-icon.svg": {
@@ -150,7 +168,13 @@
       "sha256": "10d8a46b12fafe6e"
     },
     "public/apple-touch-icon.png": {
-      "from": "this file is the only copy found; no larger original is recorded",
+      "from": "the owner's round llama icon in the Developer Archive, scaled",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/icon/llama-1254.png",
+          "blob": "d217d8449bc6aa93ed7010409da5fe387c861519"
+        }
+      ],
       "sha256": "5ae7d170b191de6a"
     },
     "community/public/favicon.svg": {
@@ -158,7 +182,13 @@
       "sha256": "54cbabf3bdda05c3"
     },
     "community/public/images/avatar-96.webp": {
-      "from": "public/images/avatar-96.webp",
+      "from": "the owner's round llama icon in the Developer Archive, scaled",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/icon/llama-1254.png",
+          "blob": "d217d8449bc6aa93ed7010409da5fe387c861519"
+        }
+      ],
       "sha256": "2d35d085fbe3ea5b"
     },
     "community/public/images/moon-by-place.png": {
