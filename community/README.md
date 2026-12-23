@@ -30,7 +30,7 @@ Each provider needs an app under the SmartLama account, with this exact redirect
 
 Turnstile (spam check) is supported in the code but off; turn it on only if spam appears, and name it on the privacy page again when you do.
 
-Mail kept by hand (the privacy page promises it): once a month in the brand Gmail, search `older_than:1y`, keep threads with a newer message or labelled `Rights request` or `Abuse report` (those for 3 years), delete the rest, and empty Trash. Delete a person's mail sooner when they ask, keeping only a note of the request.
+Mail clean-up (the privacy pages promise it): a monthly scheduled task moves user mail in the brand Gmail to Trash, which Gmail empties after 30 days, once its newest message is older than the general period; mail labelled `Rights request` or `Abuse report` waits for the longer one. It reads both periods and the labels from [`shared-facts.json`](../shared-facts.json) and stops when the live privacy page says something else. Delete a person's mail sooner when they ask, keeping only a note of the request.
 
 Live providers: Google and Discord. Microsoft and Facebook are supported in the code but not set up (decided in [SL-007](https://github.com/smartlamahq-ctrl/smartlama-site/issues/34): Microsoft now needs a directory, which usually means an Azure account with a payment card; Facebook needs a personal Facebook developer account and adds little next to Google and Discord). Setting one up later also needs the privacy page to name it again.
 
