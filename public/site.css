@@ -89,6 +89,12 @@ p { margin: 0 0 .9rem; }
 p:last-child { margin-bottom: 0; }
 
 .intro p { font-size: 1.1rem; max-width: 60ch; }
+/* On computers the introduction is one line each, so the Open button below fits on the first screen (owner, 23 December 2026) */
+@media (min-width: 821px) {
+  .intro { padding-block: 1.4rem; }
+  .intro h1 { max-width: none; font-size: 2.1rem; margin-bottom: .4rem; }
+  .intro p { max-width: none; }
+}
 .section-title { margin: 1.25rem 0 0; padding-inline: .25rem; }
 .apps { display: grid; gap: 1rem; }
 
@@ -148,7 +154,7 @@ p:last-child { margin-bottom: 0; }
 
 @media (max-width: 820px) {
   .feature { grid-template-columns: 1fr; gap: 1.25rem; }
-  .feature-art { order: -1; padding: 1.25rem 1.25rem .75rem; aspect-ratio: auto; }
+  .feature-art { padding: 1.25rem 1.25rem .75rem; aspect-ratio: auto; }
   .feature-art img { width: 170px; }
   .pair { grid-template-columns: 1fr; }
   .support { flex-direction: column; align-items: stretch; }
@@ -197,7 +203,7 @@ p:last-child { margin-bottom: 0; }
 .pause-box:checked ~ .pause-button::after { width: 0; height: 0; border-inline: 0; border-block: 8px solid transparent; border-inline-start: 13px solid var(--ink); margin-inline-start: 3px; }
 .pause-box:focus-visible ~ .pause-button { outline: 3px solid var(--leaf); outline-offset: 3px; }
 .pause-box:checked ~ .phone img.night { animation-play-state: paused; }
-/* On small screens the picture sits above the title, so it stays narrower. */
+/* On small screens the picture comes after the name, text and button, and stays narrower. */
 @media (max-width: 820px) {
   .feature-art .phone { width: min(200px, 100% - 3.5rem); }
 }
