@@ -19,6 +19,16 @@ export function page({ title, user, body, notice, turnstile }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title === "Ideas" ? "" : esc(title) + " · "}Pond Weather ideas</title>
 <meta name="description" content="Ideas for Pond Weather: share yours and vote on others.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Smart Lama">
+<meta property="og:title" content="Pond Weather ideas">
+<meta property="og:description" content="Ideas for Pond Weather: share yours and vote on others.">
+<meta property="og:url" content="https://community.smartlama.app/">
+<meta property="og:image" content="https://smartlama.app/images/share-1200x630.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A llama in glasses working on a laptop beside a mountain lake, with the Smart Lama logo">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css?v=7">
 ${turnstile ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ""}

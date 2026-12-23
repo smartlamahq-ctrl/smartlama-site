@@ -135,16 +135,6 @@
       ],
       "sha256": "b76e35dcbe9bebbf"
     },
-    "public/images/og-1200x630.jpg": {
-      "from": "the owner's banner in the Developer Archive, on a plain blue background",
-      "archive": [
-        {
-          "path": "Originals/smartlama-site/banner/banner-live-2508x627.png",
-          "blob": "e9de73186de5ebe04ca4e4302811cd6be73309af"
-        }
-      ],
-      "sha256": "b118298cdd1b2363"
-    },
     "public/images/avatar-96.webp": {
       "from": "the owner's round llama icon in the Developer Archive, scaled",
       "archive": [
@@ -248,6 +238,20 @@
         }
       ],
       "sha256": "f572ad28320efaf3"
+    },
+    "public/images/share-1200x630.jpg": {
+      "from": "the owner's banner variant 1 in the Developer Archive, by make_sharing_image.py (left 120, lettering 0.82)",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/banner/banner-variant-1.png",
+          "blob": "8781499a4be413781cbeefc31e0219bd27605ba6"
+        },
+        {
+          "path": "Originals/smartlama-site/sharing-image/make_sharing_image.py",
+          "blob": "9b480a8e5091de777127d537a7767e7d7e1f401b"
+        }
+      ],
+      "sha256": "61f27739342c9959"
     }
   }
 }
