@@ -12,11 +12,14 @@ a:hover { color: var(--leaf); }
 img, video { display: block; width: 100%; height: auto; border-radius: 14px; margin: .75rem 0; }
 video { max-width: 366px; margin-inline: auto; background: #dfe9dc; }
 /* SL-012: the pause button from public/clip.js, drawn and placed as on smartlama.app: the clip in the middle, the button
-   beside its bottom right corner, at every width (owner, 23 December 2026) */
-.clip { display: grid; grid-template-columns: minmax(3.25rem, 1fr) minmax(0, 366px) minmax(3.25rem, 1fr); align-items: end; margin-top: .75rem; }
+   beside its bottom right corner, at every width, in an outlined box that holds both (owner, 23 December 2026) */
+.clip {
+  display: grid; grid-template-columns: 3.5rem minmax(0, 366px) 3.5rem; justify-content: center; align-items: end;
+  max-width: calc(366px + 7rem + 2px); margin: .75rem auto; padding: .75rem 0; border: 1px solid #b9c4bd; border-radius: 18px;
+}
 .clip video { grid-column: 2; display: block; width: 100%; margin: 0; }
 .clip-button {
-  grid-column: 3; margin-inline-start: .5rem; width: 44px; height: 44px; min-height: 0; padding: 0; box-sizing: border-box;
+  grid-column: 3; justify-self: center; width: 44px; height: 44px; min-height: 0; padding: 0; box-sizing: border-box;
   display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: #fff; cursor: pointer;
 }
 .clip-button::after { content: ""; width: 4px; height: 14px; border-inline: 4px solid var(--ink); }

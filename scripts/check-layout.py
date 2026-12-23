@@ -72,6 +72,8 @@ RULES = """width => {
     const c = box(b), gap = c.left - a.right;
     if (gap < 4 || gap > 16 || Math.abs(c.bottom - a.bottom) > 2) bad.push(`the play/pause button is not beside the clip's bottom right corner (${Math.round(gap)}px away, ${Math.round(c.bottom - a.bottom)}px lower)`);
     if (Math.abs((a.left - card.left) - (card.right - a.right)) > 2) bad.push('the clip is not centred');
+    if (parseFloat(getComputedStyle(v.parentElement).borderTopWidth) < 1 || a.top < card.top + 4 || c.right > card.right - 4 || c.bottom > card.bottom - 4)
+      bad.push('the clip and its button are not inside an outlined box');
   }
 
   for (const p of all('.pause-button')) for (const f of all('.feature-art .phone')) {
