@@ -23,6 +23,9 @@ RULES = """width => {
     bad.push('the page scrolls sideways');
 
   for (const b of all('.button')) {
+    const c = getComputedStyle(b);
+    if (c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.backgroundImage === 'none' && (c.borderTopStyle === 'none' || parseFloat(c.borderTopWidth) === 0))
+      bad.push(`button "${name(b)}" has no fill or border, so it looks like plain text`);
     for (const [side, start] of [['before', b.previousElementSibling], ['after', b.nextElementSibling]]) {
       let n = start;
       while (n && !shown(n)) n = side === 'before' ? n.previousElementSibling : n.nextElementSibling;
