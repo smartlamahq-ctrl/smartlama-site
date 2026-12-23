@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else str(pathlib.Path(__file__).resolve().parent.parent / "public")
 PAGES = ["/", "/privacy.html", "/404.html"]
-WIDTHS = [320, 402, 820, 821, 1280]
+WIDTHS = [320, 402, 700, 701, 820, 821, 1280, 2032, 2545]
 
 # One rule per block. Each returns plain sentences for what is wrong.
 RULES = """width => {
@@ -21,6 +21,14 @@ RULES = """width => {
 
   if (document.documentElement.scrollWidth > document.documentElement.clientWidth + EPS)
     bad.push('the page scrolls sideways');
+
+  for (const i of all('.hero img')) {
+    const r = box(i), whole = r.width * i.naturalHeight / i.naturalWidth;
+    if (!i.naturalWidth) bad.push('the banner picture did not load');
+    else if (Math.abs(r.height - whole) > whole * 0.02) bad.push(`the banner is cut or stretched: ${Math.round(r.height)}px high, the whole picture is ${Math.round(whole)}px`);
+    const card = document.querySelector('.page');
+    if (card && r.bottom - box(card).top > r.height * 0.1) bad.push('the first card covers more than a tenth of the banner');
+  }
 
   for (const b of all('.button')) {
     const c = getComputedStyle(b);
