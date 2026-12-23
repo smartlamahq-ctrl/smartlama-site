@@ -17,7 +17,7 @@ export function page({ title, user, body, notice, turnstile }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} · Pond Weather community</title>
+<title>${title === "Ideas" ? "" : esc(title) + " · "}Pond Weather ideas</title>
 <meta name="description" content="Ideas for Pond Weather: share yours and vote on others.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css?v=5">
@@ -30,7 +30,7 @@ ${body.includes("<video ") ? '<script src="/clip.js?v=1" defer></script>' : ""}
 <header class="top">
   <a class="home" href="https://smartlama.app/" aria-label="Smart Lama home"><img src="/images/avatar-96.webp" width="36" height="36" alt="">Smart Lama</a>
   <nav>${user ? `<a href="/account">Account</a>` : `<a href="/signin">Sign in</a>`}</nav>
-  <p class="board"><a class="brand" href="/">Pond Weather community</a></p>
+  <p class="board"><a class="brand" href="/">Pond Weather ideas</a></p>
 </header>
 <main id="main" tabindex="-1">
 ${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ""}
@@ -88,8 +88,8 @@ ${turnstileKey ? `<div class="cf-turnstile" data-sitekey="${esc(turnstileKey)}">
 </form></details>`
     : `<p class="intro-cta"><a class="button primary" href="/signin">Sign in to share and vote</a></p>`;
   return `<section class="intro">
-<h1>Ideas for Pond Weather</h1>
-<p>What would make Pond Weather better for you? Share an idea, and vote good, neutral or bad on the others. Choose your vote again to remove it.</p>
+<h1>What would make Pond Weather better?</h1>
+<p>Share an idea, and vote good, neutral or bad on the others. Choose your vote again to remove it.</p>
 </section>
 ${form}
 <section class="ideas" aria-label="Ideas">
