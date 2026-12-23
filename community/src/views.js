@@ -37,7 +37,7 @@ ${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ""}
 ${body}
 </main>
 <footer class="foot">
-  <p><a href="https://smartlama.app/">Smart Lama</a> · <a href="https://pond-weather.smartlama.app/">Open Pond Weather</a> · <a href="/rules">Community rules</a> · <a href="/privacy">Privacy</a></p>
+  <p><a href="https://smartlama.app/">Smart Lama</a> · <a href="https://pond-weather.smartlama.app/">Open Pond Weather</a> · <a href="/rules">Community rules</a> · <a href="/privacy">Community privacy</a></p>
   <p>Contact: ${mail("mailto:" + CONTACT, CONTACT)}</p>
 </footer>
 </body>
