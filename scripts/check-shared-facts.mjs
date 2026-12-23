@@ -14,7 +14,7 @@ const SPELLED = /\b(?:one|two|three|four|five|six|twelve|eighteen|twenty[- ]four
 // Both privacy texts must name both periods and the contact address.
 for (const path of ['public/privacy.html', 'community/src/views.js']) {
   // As a reader sees it: no tags, and every kind of space as one space.
-  const text = read(path).replace(/<\/?[a-z][^>]*>/gi, '').replace(/&nbsp;|&#160;|\s+/g, ' ');
+  const text = read(path).replace(/<\/?(?:a|b|i|em|strong|span)\b[^>]*>/gi, '').replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/&nbsp;|&#160;|\s+/g, ' ');
   for (const [unit, expected] of [['month', keepMonths], ['year', keepYears]]) {
     const found = [...text.matchAll(new RegExp(`\\b(\\d+)[- ]${unit}s?\\b`, 'gi'))];
     if (!found.length) problems.push(`${path}: does not say how long mail is kept in ${unit}s (${expected})`);
