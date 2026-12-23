@@ -53,8 +53,20 @@ a:hover { color: var(--leaf); }
 .topbar nav a { font-weight: 600; text-decoration: none; padding: .55rem .7rem; border-radius: 10px; }
 .topbar nav a:hover { background: var(--leaf-light); color: var(--ink); }
 
-/* On computers the banner itself starts the main page: it carries the name (owner, 23 December 2026) */
-@media (min-width: 701px) { .phone-only { display: none; } }
+/* On computers the main page starts with the banner: only the icon and name, in a white label on it, in the same corner as
+   the white bar of every other page (owner, 23 December 2026) */
+@media (min-width: 701px) {
+  .on-banner {
+    position: absolute; z-index: 1; top: .45rem; left: calc(clamp(1rem, 3vw, 2.25rem) - .3rem);
+    padding: .3rem 1rem .3rem .3rem; border: 0; border-radius: 999px; box-shadow: 0 1px 4px rgb(0 0 0 / .2);
+  }
+  .on-banner .brand { padding: 0; }
+  .on-banner nav { display: none; }
+}
+@media (min-width: 701px) and (max-width: 1050px) {   /* the name would cover the llama */
+  .on-banner { padding: .3rem; }
+  .on-banner .brand span { display: none; }
+}
 
 /* The banner is the one bold element */
 .hero { background: var(--sky); }
