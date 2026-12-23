@@ -20,19 +20,19 @@ export function page({ title, user, body, notice, turnstile }) {
 <title>${title === "Ideas" ? "" : esc(title) + " · "}Pond Weather ideas</title>
 <meta name="description" content="Ideas for Pond Weather: share yours and vote on others.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css?v=5">
+<link rel="stylesheet" href="/style.css?v=6">
 ${turnstile ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ""}
 ${body.includes("<video ") ? '<script src="/clip.js?v=1" defer></script>' : ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<p class="suggest">${mail(SUGGEST, '<span class="box" aria-hidden="true">📮</span> <strong>Suggestion box</strong><span class="more">: drop us a note by email, no sign-in needed</span>')}</p>
 <header class="top">
-  <a class="home" href="https://smartlama.app/" aria-label="Smart Lama home"><img src="/images/avatar-96.webp" width="36" height="36" alt="">Smart Lama</a>
+  <a class="home" href="https://smartlama.app/" aria-label="Smart Lama home"><img src="/images/avatar-96.webp" width="40" height="40" alt="">Smart Lama</a>
   <nav>${user ? `<a href="/account">Account</a>` : `<a href="/signin">Sign in</a>`}</nav>
-  <p class="board"><a class="brand" href="/">Pond Weather ideas</a></p>
 </header>
+<p class="suggest">${mail(SUGGEST, '<span class="box" aria-hidden="true">📮</span> <strong>Suggestion box</strong><span class="more">: drop us a note by email, no sign-in needed</span>')}</p>
 <main id="main" tabindex="-1">
+<p class="board"><a class="brand" href="/">Pond Weather ideas</a></p>
 ${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ""}
 ${body}
 </main>
