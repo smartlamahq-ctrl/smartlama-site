@@ -113,6 +113,7 @@ p:last-child { margin-bottom: 0; }
 }
 .primary { background: var(--ink); color: #fff; margin-top: .4rem; font-size: 1.05rem; }
 .primary:hover { background: var(--ink-hover); color: #fff; }
+.feature-text .primary { margin-bottom: 1.25rem; }
 @media (max-width: 820px) {
   .feature-text .primary { display: flex; max-width: 24rem; margin: 1.25rem auto; }
 }
