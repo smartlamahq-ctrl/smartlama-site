@@ -1,0 +1,223 @@
+{
+  "about": "Where each published picture and clip comes from (R20). Originals: Developer Archive, Originals/.",
+  "files": {
+    "public/images/banner-2508.webp": {
+      "from": "the owner's banner in the Developer Archive, full size",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/banner/banner-live-2508x627.png",
+          "blob": "e9de73186de5ebe04ca4e4302811cd6be73309af"
+        }
+      ],
+      "sha256": "a094cbbca4805576"
+    },
+    "public/images/banner-1920.webp": {
+      "from": "the owner's banner in the Developer Archive, scaled",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/banner/banner-live-2508x627.png",
+          "blob": "e9de73186de5ebe04ca4e4302811cd6be73309af"
+        }
+      ],
+      "sha256": "d1abd4962f8e70ce"
+    },
+    "public/images/banner-960.webp": {
+      "from": "the owner's banner in the Developer Archive, scaled",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/banner/banner-live-2508x627.png",
+          "blob": "e9de73186de5ebe04ca4e4302811cd6be73309af"
+        }
+      ],
+      "sha256": "1033e7c8ac0b2615"
+    },
+    "public/images/banner-phone.webp": {
+      "from": "the owner's banner in the Developer Archive, cropped to 3:2, no lettering",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/banner/banner-live-2508x627.png",
+          "blob": "e9de73186de5ebe04ca4e4302811cd6be73309af"
+        }
+      ],
+      "sha256": "170d5d92dad9b208"
+    },
+    "public/images/app-day.webp": {
+      "from": "the app's own screen, in the Developer Archive (render_app_preview.py, then remove_date.py)",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/app-preview/day-no-date.png",
+          "blob": "de46b40d5a41247047b4572700ce1ffed6d0a4a3"
+        },
+        {
+          "path": "Originals/smartlama-site/app-preview/day-with-date.png",
+          "blob": "2c6ab50d41e77099eec61f7b5c51a3d9d9dacfd4"
+        },
+        {
+          "path": "Originals/smartlama-site/app-preview/render_app_preview.py",
+          "blob": "d8ea4639ed782b37c5f673dbe4ceb25fe0732e9c"
+        },
+        {
+          "path": "Originals/smartlama-site/app-preview/remove_date.py",
+          "blob": "e6083e0cc1b6b633c1f4d4f8df65637474e3dca5"
+        }
+      ],
+      "sha256": "1f54edb28f8a744b"
+    },
+    "public/images/app-night.webp": {
+      "from": "the app's own screen, in the Developer Archive (render_app_preview.py, then remove_date.py)",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/app-preview/night-no-date.png",
+          "blob": "381399736cf1026bf216a285808135be13d1e860"
+        },
+        {
+          "path": "Originals/smartlama-site/app-preview/night-with-date.png",
+          "blob": "596c6f783c5d00f6187a27e1454acca38c7daf16"
+        },
+        {
+          "path": "Originals/smartlama-site/app-preview/render_app_preview.py",
+          "blob": "d8ea4639ed782b37c5f673dbe4ceb25fe0732e9c"
+        },
+        {
+          "path": "Originals/smartlama-site/app-preview/remove_date.py",
+          "blob": "e6083e0cc1b6b633c1f4d4f8df65637474e3dca5"
+        }
+      ],
+      "sha256": "904afcd9288fba10"
+    },
+    "public/images/pond-frog.svg": {
+      "from": "the app source: scripts/pond-artwork.mjs",
+      "sha256": "b53bfbd1fb8b8dc1"
+    },
+    "public/images/pond-weather-icon.webp": {
+      "from": "the app source: scripts/pond-artwork.mjs",
+      "sha256": "bcc3ed210d603aa4"
+    },
+    "public/widget/frog-night-warm.png": {
+      "from": "the app source: scripts/pond-artwork.mjs",
+      "sha256": "8a2eb1f0754031d5"
+    },
+    "public/widget/frog-nightcap.png": {
+      "from": "the app source: scripts/pond-artwork.mjs",
+      "sha256": "169291d5b1e49aa0"
+    },
+    "public/widget/frog-plain.png": {
+      "from": "the app source: scripts/pond-artwork.mjs",
+      "sha256": "4af87633281a7022"
+    },
+    "public/widget/frog-storm-umbrella.png": {
+      "from": "the app source: scripts/pond-artwork.mjs",
+      "sha256": "73b1159340d0398d"
+    },
+    "public/widget/frog-sunglasses.png": {
+      "from": "the app source: scripts/pond-artwork.mjs",
+      "sha256": "c068251e3b6cd171"
+    },
+    "public/widget/frog-sunhat.png": {
+      "from": "the app source: scripts/pond-artwork.mjs",
+      "sha256": "547d9207c7926a38"
+    },
+    "public/widget/frog-umbrella.png": {
+      "from": "the app source: scripts/pond-artwork.mjs",
+      "sha256": "9841598b1e9efd1f"
+    },
+    "public/widget/frog-warm.png": {
+      "from": "the app source: scripts/pond-artwork.mjs",
+      "sha256": "e562c0b7dc867eb8"
+    },
+    "public/images/avatar-300.png": {
+      "from": "this file is the only copy found; no larger original is recorded",
+      "sha256": "b76e35dcbe9bebbf"
+    },
+    "public/images/og-1200x630.jpg": {
+      "from": "this file is the only copy found; no larger original is recorded",
+      "sha256": "b118298cdd1b2363"
+    },
+    "public/images/avatar-96.webp": {
+      "from": "public/images/avatar-300.png, scaled",
+      "sha256": "2d35d085fbe3ea5b"
+    },
+    "public/images/pocket-money-icon.svg": {
+      "from": "drawn for this site; this file is the original",
+      "sha256": "9253c8313fdd29ac"
+    },
+    "public/favicon.svg": {
+      "from": "the leaf of the banner logo, drawn; this file is the original",
+      "sha256": "54cbabf3bdda05c3"
+    },
+    "public/favicon-32.png": {
+      "from": "the same leaf as public/favicon.svg",
+      "sha256": "10d8a46b12fafe6e"
+    },
+    "public/apple-touch-icon.png": {
+      "from": "this file is the only copy found; no larger original is recorded",
+      "sha256": "5ae7d170b191de6a"
+    },
+    "community/public/favicon.svg": {
+      "from": "the same leaf as public/favicon.svg",
+      "sha256": "54cbabf3bdda05c3"
+    },
+    "community/public/images/avatar-96.webp": {
+      "from": "public/images/avatar-96.webp",
+      "sha256": "2d35d085fbe3ea5b"
+    },
+    "community/public/images/moon-by-place.png": {
+      "from": "the moon phase drawing in the Developer Archive (PW-083.4)",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/community/moon-phases-widget.js",
+          "blob": "2e7a664c8c429b6f9b2150921a22d034b19720ab"
+        }
+      ],
+      "sha256": "c92f02e42a0fdc78"
+    },
+    "community/public/images/moon-partly-cloudy.png": {
+      "from": "the moon phase drawing in the Developer Archive (PW-083.4)",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/community/moon-phases-widget.js",
+          "blob": "2e7a664c8c429b6f9b2150921a22d034b19720ab"
+        }
+      ],
+      "sha256": "bb9e9de7785aecfb"
+    },
+    "community/public/images/moon-phases.png": {
+      "from": "the moon phase drawing in the Developer Archive (PW-083.4)",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/community/moon-phases-widget.js",
+          "blob": "2e7a664c8c429b6f9b2150921a22d034b19720ab"
+        }
+      ],
+      "sha256": "f1a2d40c5a972b19"
+    },
+    "community/public/images/pw084-cycle-poster.webp": {
+      "from": "the still picture for the clip, lossless in the Developer Archive",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/community/clip-poster.png",
+          "blob": "9fba345d0fa95323e4517fd929d316bcc3e64ddc"
+        }
+      ],
+      "sha256": "16bc15ce3e300ff7"
+    },
+    "community/public/images/pw084-reaction-cycle.mp4": {
+      "from": "the owner's clip, unchanged; this file is the original",
+      "sha256": "d125b8e06c720628"
+    },
+    "community/public/images/pw084-today-vs-concept.webp": {
+      "from": "the app and the PW-084 concept branch, recorded with the scripts in the Developer Archive",
+      "archive": [
+        {
+          "path": "Originals/smartlama-site/community/record_concept.py",
+          "blob": "69059e41d70c35d89519c46acbd8e596afb3c56d"
+        },
+        {
+          "path": "Originals/smartlama-site/community/today_still.py",
+          "blob": "d70b1932c05447d21519af31fbb43d055dd81dc0"
+        }
+      ],
+      "sha256": "f572ad28320efaf3"
+    }
+  }
+}
